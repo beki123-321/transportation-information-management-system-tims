@@ -1,0 +1,21 @@
+.form-workflow-controls { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 7px; padding-top: 8px; border-top: 1px solid #dfe5eb; font-family: "IBM Plex Sans", sans-serif; }
+.form-workflow-controls[hidden], .workflow-review[hidden] { display: none !important; }
+.workflow-inbox, .workflow-outbox, .workflow-recipient, .workflow-forward-to { width: auto; min-width: 190px; max-width: 290px; }
+.workflow-status { flex: 1 1 100%; min-height: 16px; color: #536273; font-size: 12px; }
+.workflow-status.error { color: #b42318; }
+.workflow-review { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 7px; padding: 9px 0 2px; border-top: 1px dashed #cad4de; }
+.workflow-review-meta { flex: 1 1 100%; color: #223b52; font-size: 13px; font-weight: 600; }
+.workflow-trail { flex: 1 1 100%; color: #617284; font-size: 12px; }
+.workflow-history { display: grid; gap: 5px; margin: 18px 4%; padding-top: 10px; border-top: 1px solid #cbd6cf; color: #34483b; font: 12px/1.5 "IBM Plex Sans", "Noto Sans Ethiopic", sans-serif; }
+.workflow-history[hidden] { display: none !important; }
+.workflow-history div { display: flex; justify-content: space-between; gap: 12px; }
+.workflow-history time { color: #68766d; white-space: nowrap; }
+@media (max-width: 650px) {
+  .form-workflow-controls > select { flex: 1 1 100%; width: 100%; max-width: none; }
+  .workflow-review > select { flex: 1 1 100%; width: 100%; max-width: none; }
+}
+@media print {
+  body:not(.workflow-approved) .paper { display: none !important; }
+  .form-workflow-controls { display: none !important; }
+  .workflow-history { margin: 12px 4%; }
+}

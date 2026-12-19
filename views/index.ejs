@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Transport Information Management System dashboard">
+  <title>TIMS | <%= roleName %></title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Ethiopic:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--brand:#7367f0;--brand2:#7367f0;--ink:#1c2733;--mut:#667085;--line:#e4e8ee;--bg:#f3f5f9;--side:#ffffff;
+      --ok:#16794c;--warn:#b7791f;--bad:#c0392b;--topbar:58px;--sbw:256px}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{font-family:'IBM Plex Sans','Noto Sans Ethiopic',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:var(--app-font-size,14px)}
+    .topbar{position:fixed;inset:0 0 auto 0;height:var(--topbar);background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 16px;z-index:1030}
+    .form-shortcut{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:calc(12px * var(--font-scale,1))}
+    .form-shortcut i{font-size:15px}
+    @media(max-width:1250px){.form-shortcut{width:38px;height:38px;justify-content:center;padding:0}.form-shortcut .shortcut-label{display:none}}
+    @media(max-width:767px){.topbar{overflow-x:auto;overflow-y:hidden}.topbar>*{flex-shrink:0}.topbar>.ms-auto{flex:none;margin-left:auto!important}}
+    .logo img{height:36px;display:block}
+    .logo-fb{display:inline-grid;place-items:center;height:36px;padding:0 10px;border-radius:8px;background:var(--brand);color:#fff;font-weight:600;letter-spacing:.06em}
+    .sys strong{letter-spacing:.14em;color:var(--brand);font-size:calc(18px * var(--font-scale,1))}
+    .bell{position:absolute;top:-6px;right:-6px;background:var(--bad);color:#fff;border-radius:10px;font-size:calc(11px * var(--font-scale,1));min-width:18px;padding:0 5px;line-height:18px;text-align:center}
+    .sidebar{position:fixed;top:var(--topbar);bottom:0;left:0;width:var(--sbw);background:var(--side);color:#4b4b4b;border-right:1px solid #e6e6ef;overflow-y:auto;transition:transform .2s;z-index:1020;padding-bottom:24px}
+    .me{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid rgba(0,0,0,.07)}
+    button.me{width:100%;color:inherit;text-align:left;background:transparent;border:0;cursor:pointer}
+    button.me:hover{background:rgba(115,103,240,.08)}
+    .me small{display:block;color:#7a7f8c}
+    .avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--brand2);color:#fff;display:grid;place-items:center;font-weight:600;flex:none}
+    .grp{font-size:calc(11px * var(--font-scale,1));letter-spacing:.12em;color:#9a9fab;padding:14px 18px 4px;margin:0}
+    .nl{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;text-align:left;padding:9px 18px;font-size:calc(14px * var(--font-scale,1))}
+    .nl:hover{background:rgba(115,103,240,.1);color:#7367f0}
+    .nl.active,.nl.active:hover,.nl[data-a="grp"].open{background:#7367f0;color:#fff;box-shadow:0 2px 8px rgba(115,103,240,.35)}
+    .nl>i:first-child{width:18px;text-align:center}
+    .chev{margin-left:auto;transition:transform .15s;font-size:calc(11px * var(--font-scale,1))}
+    .nl.open .chev{transform:rotate(90deg)}
+    .sub{display:none;background:#f7f7fb;padding:0;list-style:none}.sub.open{display:block}
+    .sub .nl{padding-left:46px;font-size:calc(13px * var(--font-scale,1))}
+    .cnt{margin-left:auto;background:var(--bad);color:#fff;border-radius:10px;padding:0 7px;font-size:calc(11px * var(--font-scale,1));line-height:18px}
+    .main{margin-left:var(--sbw);padding-top:var(--topbar);min-height:100vh;display:flex;flex-direction:column;transition:margin .2s}
+    .content{flex:1;padding:22px 24px;min-width:0}
+    .foot{display:flex;justify-content:space-between;padding:12px 24px;color:var(--mut);font-size:calc(12px * var(--font-scale,1));border-top:1px solid var(--line);background:#fff}
+    body.sb-hide .sidebar{transform:translateX(-100%)}body.sb-hide .main{margin-left:0}
+    @media(max-width:991px){.main{margin-left:0}.sidebar{transform:translateX(-100%)}body.sb-show .sidebar{transform:none}.content{padding:16px 12px}}
+    .ph{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+    .ph h1{font-size:calc(20px * var(--font-scale,1));font-weight:600;margin:0 auto 0 0}
+    .card-x{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+    .card-x.p-0{padding:0;overflow:hidden}
+    .kpi{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;height:100%}
+    .kpi-link{display:block;height:100%;color:inherit;text-decoration:none;border-radius:12px}
+    .kpi-link:hover .kpi{border-color:#c8d7f0;box-shadow:0 6px 16px rgba(27,55,96,.1);transform:translateY(-2px)}
+    .kpi-link:focus-visible{outline:3px solid rgba(115,103,240,.45);outline-offset:3px}
+    .kpi-link .kpi{transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+    .kpi>i{font-size:calc(26px * var(--font-scale,1));color:var(--brand2);background:#eaf1fd;border-radius:10px;width:48px;height:48px;display:grid;place-items:center;flex:none}
+    .kpi.ok>i{color:var(--ok);background:#e3f6ec}.kpi.warn>i{color:var(--warn);background:#fdf3dd}.kpi.bad>i{color:var(--bad);background:#fdeaea}
+    .kl{color:var(--mut);font-size:calc(12px * var(--font-scale,1));text-transform:uppercase;letter-spacing:.04em}.kv{font-size:calc(22px * var(--font-scale,1));font-weight:600;line-height:1.2}.ks{color:var(--mut);font-size:calc(12px * var(--font-scale,1))}
+    .tw{overflow:auto;max-height:68vh}
+    table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:calc(13px * var(--font-scale,1))}
+    .tbl th{position:sticky;top:0;background:#f7f9fc;color:#475467;font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+    .tbl td{padding:9px 12px;border-bottom:1px solid #eef1f5;vertical-align:middle}
+    .tbl tbody tr:hover{background:#fafcff}
+    .tbl tfoot td{background:#f7f9fc;border-top:2px solid var(--line);font-weight:600}
+    .tbl .num{text-align:right;white-space:nowrap}
+    .tbl .act{white-space:nowrap;text-align:right}
+    .stb{display:inline-block;padding:2px 9px;border-radius:20px;font-size:calc(11.5px * var(--font-scale,1));font-weight:600}
+    .st-approved{background:#e3f6ec;color:var(--ok)}.st-waiting{background:#fdf3dd;color:var(--warn)}.st-returned{background:#fdeaea;color:var(--bad)}.st-edited{background:#e8eefb;color:var(--brand)}
+    .pager{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:calc(13px * var(--font-scale,1));color:var(--mut)}
+    .bar{height:8px;background:#e9edf3;border-radius:6px;overflow:hidden;min-width:90px}.bar>span{display:block;height:100%;background:var(--brand2)}
+    .bar.g>span{background:#e0a21b}
+    .empty{padding:36px;text-align:center;color:var(--mut)}
+    .flt{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+
+    .btn-primary{--bs-btn-bg:#7367f0;--bs-btn-border-color:#7367f0;--bs-btn-hover-bg:#5e50ee;--bs-btn-hover-border-color:#5e50ee;--bs-btn-active-bg:#5e50ee;--bs-btn-active-border-color:#5e50ee;--bs-btn-disabled-bg:#7367f0;--bs-btn-disabled-border-color:#7367f0}
+    .btn-outline-primary{--bs-btn-color:#7367f0;--bs-btn-border-color:#7367f0;--bs-btn-hover-bg:#7367f0;--bs-btn-hover-border-color:#7367f0;--bs-btn-active-bg:#7367f0;--bs-btn-active-border-color:#7367f0}
+    .crumb{font-size:calc(15px * var(--font-scale,1));margin:0 0 14px;color:#6e6b7b}
+    .crumb a,.crumb span{color:#7367f0;text-decoration:none}.crumb span.cl{color:#a5a3ae}
+    .dtcard{padding:18px 20px}
+    .dthead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+    .dth{font-size:calc(20px * var(--font-scale,1));font-weight:700;margin:0 auto 0 0}
+    .dttools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .dtbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+    .dtbar label{display:flex;align-items:center;gap:6px;margin:0}
+    .dtsel,.dtq{border:1px solid #444;border-radius:2px;padding:1px 4px;background:#fff;color:#000;font-size:inherit}
+    .dtq{width:210px;height:27px}
+    table.dt{border:1px solid #d9d9d9;font-family:Arial,Helvetica,sans-serif}
+    .dt th{background:#fff;color:#000;font-weight:700;border-bottom:1px solid #000;border-right:1px solid #dde1e6;padding:8px 10px}
+    .dt th.srt{cursor:pointer;user-select:none;padding-right:24px}
+    .dt th.srt::after{content:'\2195';position:absolute;right:7px;color:#bdbdbd;font-size:.85em}
+    .dt th.asc::after{content:'\25B2';color:#7367f0}.dt th.desc::after{content:'\25BC';color:#7367f0}
+    .dt td{padding:3px 8px;border:1px solid #e3e6ea;line-height:1.5}
+    .dt tbody tr:nth-child(odd){background:#f2f2f2}
+    .dt td.ac{text-align:center;white-space:nowrap}
+    .dt-ic{background:none;border:0;padding:0 4px;font-size:1.05em;cursor:pointer;line-height:1}
+    .ic-edit{color:#7367f0}.ic-del{color:#ea5455}.ic-ok{color:#28c76f}.ic-warn{color:#ff9f43}.ic-mute{color:#82868b}
+    .dt-st{font-size:.8em;margin-top:2px;text-align:left}
+    .st-act{color:#7367f0}.st-deact{color:#ea5455}
+    .dtfoot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;color:var(--mut)}
+    .pgb{border:1px solid #ddd;background:#fff;padding:3px 10px;margin-left:3px;border-radius:3px;color:#333}
+    .pgb.on{background:#7367f0;color:#fff;border-color:#7367f0}.pgb:disabled{color:#aaa}.pgd{margin:0 4px}
+    body[data-theme="dark"] .sidebar{color:#cfd9ea;border-color:#243246}
+    body[data-theme="dark"] .me small{color:#8fa3c4}body[data-theme="dark"] .sub{background:rgba(0,0,0,.18)}
+    body[data-theme="dark"] .nl:hover{background:rgba(255,255,255,.07);color:#fff}
+    body[data-theme="dark"] .dt th{background:#253243;color:#dce5f0;border-bottom-color:#46556a}
+    body[data-theme="dark"] .dt tbody tr:nth-child(odd){background:#202e3e}
+    body[data-theme="dark"] .dt td{border-color:#303d4e}
+    body[data-theme="dark"] .dtsel,body[data-theme="dark"] .dtq,body[data-theme="dark"] .pgb{background:#111b27;color:var(--ink);border-color:#46556a}
+    body[data-theme="dark"]{--ink:#e7edf5;--mut:#a7b2c2;--line:#364253;--bg:#111923;--side:#101c2c}
+    body[data-theme="dark"] .topbar,body[data-theme="dark"] .foot,body[data-theme="dark"] .card-x,
+    body[data-theme="dark"] .kpi,body[data-theme="dark"] .modal-content{background:#1b2735;color:var(--ink)}
+    body[data-theme="dark"] .topbar .btn-light,body[data-theme="dark"] .btn-light{background:#283749;border-color:#435268;color:var(--ink)}
+    body[data-theme="dark"] .btn-outline-secondary{color:#d2dbe7;border-color:#637187}
+    body[data-theme="dark"] .tbl th,body[data-theme="dark"] .tbl tfoot td{background:#253243;color:#dce5f0;border-color:var(--line)}
+    body[data-theme="dark"] .tbl td{border-color:#303d4e}
+    body[data-theme="dark"] .tbl tbody tr:hover{background:#202e3e}
+    body[data-theme="dark"] .form-control,body[data-theme="dark"] .form-select{background-color:#111b27;border-color:#46556a;color:var(--ink)}
+    body[data-theme="dark"] .form-control::placeholder{color:#9aa8bb}
+    body[data-theme="dark"] .btn-close{filter:invert(1)}
+    body[data-theme="dark"] .text-muted{color:#a7b2c2!important}
+    body[data-theme="dark"] .kpi>i{background:#253b58}
+    :root{--brand:#1565d8;--brand2:#087f8c;--ink:#172b4d;--mut:#64748b;--line:#e2e8f0;--bg:#f4f7fb;--side:#fff;--ok:#16845b;--warn:#b86a08;--bad:#c2413b}
+    body{background:radial-gradient(ellipse at 88% 0%,rgba(21,101,216,.07),transparent 34%),var(--bg);color:var(--ink)}
+    .topbar{background:rgba(255,255,255,.94);border-bottom-color:#e5eaf2;box-shadow:0 2px 12px rgba(23,43,77,.04);backdrop-filter:blur(12px)}
+    .sys strong{color:var(--brand)}
+    .logo-fb,.avatar{background:linear-gradient(135deg,var(--brand),var(--brand2))}
+    .sidebar{color:#40516b;border-right-color:#e6ebf2;box-shadow:4px 0 20px rgba(23,43,77,.025)}
+    .me{border-bottom-color:#e9eef5}
+    button.me:hover{background:#f3f7fc}
+    .nl{border-radius:8px;margin:2px 10px;width:calc(100% - 20px);padding:10px 12px;transition:background .16s,color .16s,transform .16s}
+    .nl:hover{background:rgba(255,255,255,.12);color:#fff;transform:translateX(2px)}
+    .nl.active,.nl.active:hover,.nl[data-a="grp"].open{background:linear-gradient(105deg,var(--brand),#287fe8);color:#fff;box-shadow:0 5px 14px rgba(21,101,216,.22)}
+    .nl>i:first-child{width:22px;font-size:16px}
+    .sub{background:#f6f9fd}
+    .sub .nl{padding-left:42px}
+    .content{padding:26px 28px}
+    .ph h1{font-size:calc(24px * var(--font-scale,1));letter-spacing:-.025em}
+    .dashboard-hero{position:relative;display:flex;align-items:center;min-height:174px;overflow:hidden;margin-bottom:22px;padding:18px 30px;border-radius:18px;background:linear-gradient(90deg,rgba(10,39,76,.9) 0%,rgba(13,62,112,.72) 42%,rgba(10,48,89,.2) 100%),url('image/erte-truck-road.png') center 54%/cover no-repeat;color:#fff;box-shadow:0 12px 28px rgba(21,101,216,.16)}
+    .dashboard-hero:after{content:"";position:absolute;z-index:0;inset:0;background:linear-gradient(90deg,rgba(13,44,82,.12),transparent 65%);pointer-events:none}
+    .customer-logo-viewport{position:relative;z-index:1;width:100%;min-width:0;height:100%;min-height:120px;overflow:hidden;display:flex;align-items:center}
+    .customer-logo-track{position:absolute;left:0;top:50%;display:flex;width:max-content;transform:translateY(-50%);animation:customer-logo-scroll 30s linear infinite}
+    .customer-logo-set{display:flex;align-items:center;gap:22px;flex:none;padding-right:22px}
+    .customer-logo{width:84px;height:84px;flex:none;display:grid;place-items:center;overflow:hidden;border:2px solid rgba(255,255,255,.92);border-radius:50%;background:#fff;box-shadow:0 5px 16px rgba(5,24,48,.3)}
+    .customer-logo img{display:block;width:100%;height:100%;padding:7px;object-fit:contain}
+    .customer-logo-viewport:hover .customer-logo-track,.customer-logo-viewport:focus-within .customer-logo-track{animation-play-state:paused}
+    @keyframes customer-logo-scroll{from{transform:translate(var(--logo-start,0px),-50%)}to{transform:translate(calc(var(--logo-start,0px) - var(--logo-group-width,0px)),-50%)}}
+    .card-x,.kpi{border-color:#e5eaf2;border-radius:14px;box-shadow:0 3px 12px rgba(23,43,77,.035);transition:transform .18s,box-shadow .18s}
+    .card-x:not(.p-0):hover,.kpi:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(23,43,77,.08)}
+    .card-x.p-0{border-radius:14px}
+    .kpi{gap:13px;padding:17px}
+    .kpi>i{color:var(--brand);background:#eaf2ff;border-radius:13px;width:50px;height:50px;font-size:calc(25px * var(--font-scale,1))}
+    .kpi>i.bi-person-badge,.kpi>i.bi-people{color:#7650c8;background:#f1edff}
+    .kpi>i.bi-diagram-3,.kpi>i.bi-boxes,.kpi>i.bi-box-seam{color:#078b99;background:#e5f7f7}
+    .kpi>i.bi-cash-coin,.kpi>i.bi-graph-up-arrow{color:#16845b;background:#e7f7ef}
+    .kpi.ok>i{color:var(--ok);background:#e3f6ec}.kpi.warn>i{color:var(--warn);background:#fff3dc}.kpi.bad>i{color:var(--bad);background:#fdebea}
+    .kpi>i{color:#fff;border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 10px rgba(23,43,77,.12)}
+    .kpi>i.bi-truck-flatbed{background:linear-gradient(145deg,#45a7ff,#1765df)}
+    .kpi>i.bi-person-badge,.kpi>i.bi-people{background:linear-gradient(145deg,#ad7bf5,#7041c5)}
+    .kpi>i.bi-diagram-3{background:linear-gradient(145deg,#32c8c0,#07828e)}
+    .kpi>i.bi-bell,.kpi>i.bi-hourglass-split{background:linear-gradient(145deg,#ffbd55,#e97808)}
+    .kpi>i.bi-signpost-2{background:linear-gradient(145deg,#ff8c68,#e44d73)}
+    .kpi>i.bi-box-seam{background:linear-gradient(145deg,#40c8dc,#1683b7)}
+    .kpi>i.bi-cash-coin,.kpi.ok>i.bi-graph-up-arrow{background:linear-gradient(145deg,#43ca8a,#138457)}
+    .kpi.bad>i.bi-graph-up-arrow{background:linear-gradient(145deg,#fb8279,#c2413b)}
+    .kpi>i.bi-person-badge,.kpi>i.bi-people,.kpi>i.bi-diagram-3,.kpi>i.bi-bell,.kpi>i.bi-hourglass-split,
+    .kpi>i.bi-signpost-2,.kpi>i.bi-box-seam,.kpi>i.bi-cash-coin,.kpi>i.bi-graph-up-arrow{color:#fff}
+    .kl{font-weight:600;letter-spacing:.055em}
+    .kv{font-size:calc(24px * var(--font-scale,1));letter-spacing:-.025em}
+    .tbl th{background:#f3f7fc;color:#40516b}
+    .tbl td{border-bottom-color:#edf1f6}
+    .tbl tbody tr:hover{background:#f5f9ff}
+    .bar{background:#e8eef6}.bar>span{background:linear-gradient(90deg,var(--brand),#27a1c0)}
+    .btn-primary{--bs-btn-bg:#1565d8;--bs-btn-border-color:#1565d8;--bs-btn-hover-bg:#1055b6;--bs-btn-hover-border-color:#1055b6;--bs-btn-active-bg:#1055b6;--bs-btn-active-border-color:#1055b6;--bs-btn-disabled-bg:#1565d8;--bs-btn-disabled-border-color:#1565d8}
+    .btn-outline-primary{--bs-btn-color:#1565d8;--bs-btn-border-color:#1565d8;--bs-btn-hover-bg:#1565d8;--bs-btn-hover-border-color:#1565d8;--bs-btn-active-bg:#1565d8;--bs-btn-active-border-color:#1565d8}
+    .crumb a,.crumb span{color:var(--brand)}
+    .pgb.on{background:var(--brand);border-color:var(--brand)}
+    .sidebar{background:linear-gradient(165deg,#123b70 0%,#155889 48%,#10395f 100%);color:#e1edf9;border-right-color:#164b78;box-shadow:5px 0 24px rgba(17,48,87,.2)}
+    .topbar{background:linear-gradient(165deg,#123b70 0%,#155889 48%,#10395f 100%);color:#fff;border-bottom-color:rgba(195,225,255,.2);box-shadow:0 4px 18px rgba(17,48,87,.2)}
+    .topbar .sys strong{color:#fff}
+    .topbar .btn-outline-primary{--bs-btn-color:#fff;--bs-btn-border-color:rgba(255,255,255,.55);--bs-btn-hover-color:#123b70;--bs-btn-hover-bg:#fff;--bs-btn-hover-border-color:#fff;--bs-btn-active-color:#123b70;--bs-btn-active-bg:#e9f4ff;--bs-btn-active-border-color:#e9f4ff}
+    .topbar .btn-light{--bs-btn-color:#fff;--bs-btn-bg:rgba(255,255,255,.1);--bs-btn-border-color:rgba(255,255,255,.28);--bs-btn-hover-color:#123b70;--bs-btn-hover-bg:#fff;--bs-btn-hover-border-color:#fff;--bs-btn-active-color:#123b70;--bs-btn-active-bg:#e9f4ff;--bs-btn-active-border-color:#e9f4ff}
+    .topbar .btn-light i,.topbar .btn-outline-primary i{color:inherit}
+    .me{margin:10px 10px 0;width:calc(100% - 20px);padding:13px;border:1px solid rgba(176,220,255,.25);border-radius:13px;background:linear-gradient(120deg,rgba(49,139,220,.42),rgba(112,91,188,.35) 58%,rgba(24,166,156,.3));color:#fff}
+    .me .avatar{width:56px;height:56px}
+    .me strong{color:#fff}
+    .me:hover{background:linear-gradient(120deg,rgba(65,157,239,.55),rgba(129,104,208,.48) 58%,rgba(31,183,170,.42))}
+    .me small{color:#c3d9f0}
+    .me .bi-gear{color:#8ce4df}
+    .grp{display:flex;align-items:center;gap:8px;margin:12px 18px 5px;padding:8px 0 4px;color:#abc8e5;font-weight:600;letter-spacing:.16em}
+    .grp:before{content:"";width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,#63b5ff,#59e0c3);box-shadow:0 0 0 3px rgba(118,190,255,.16)}
+    .nl{min-height:40px;border-radius:10px;color:#e1edf9}
+    .nl>i:first-child{transition:color .16s,transform .16s}
+    #nav .nl>i:first-child{filter:brightness(1.45) saturate(1.12)}
+    .nl:hover>i:first-child{transform:scale(1.12)}
+    #nav .nl[data-go="home"]>i:first-child{color:#2477e5}
+    #nav .nl[data-a="grp"][data-t="Trucks"]>i:first-child,#nav .nl[data-go="m:trucks"]>i:first-child{color:#2482df}
+    #nav .nl[data-go="m:drivers"]>i:first-child{color:#8056cb}
+    #nav .nl[data-a="grp"][data-t="Operations"]>i:first-child,#nav .nl[data-go="m:operations"]>i:first-child{color:#079b91}
+    #nav .nl[data-go="m:customers"]>i:first-child{color:#e35d83}
+    #nav .nl[data-go="m:outsource"]>i:first-child{color:#df7850}
+    #nav .nl[data-a="grp"][data-t="Performance"]>i:first-child{color:#198d62}
+    #nav .nl[data-a="grp"][data-t="Status"]>i:first-child{color:#1688ba}
+    #nav .nl[data-go="m:assign"]>i:first-child{color:#5968d9}
+    #nav .nl[data-a="grp"][data-t="Reports"]>i:first-child{color:#a24fc2}
+    .nl.active,.nl.active:hover,.nl[data-a="grp"].open{background:linear-gradient(105deg,#1769d2,#3289ed);color:#fff;box-shadow:0 5px 14px rgba(21,101,216,.23)}
+    .nl.active>i:first-child,.nl[data-a="grp"].open>i:first-child{color:#fff!important}
+    .sub{margin:2px 10px 5px;border-left:2px solid #55c5d0;border-radius:0 9px 9px 0;background:rgba(5,28,57,.28)}
+    .sub .nl{color:#c7d9ec}
+    .sub .nl:hover{background:rgba(255,255,255,.1);color:#fff}
+    .sub .nl.active{background:rgba(75,163,255,.26);color:#fff;box-shadow:inset 3px 0 #6ed4dc}
+    .cnt{background:linear-gradient(135deg,#ff856d,#e34d68)}
+    .approval-note-btn{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:3px 8px;border:1px solid #b8d5fa;border-radius:7px;background:#edf5ff;color:#185fbd;font-size:calc(11px * var(--font-scale,1));font-weight:600;white-space:nowrap}
+    .approval-note-btn:hover{background:#dcecff;border-color:#8bbafa}
+    .note-modal .modal-content{border:0;border-radius:16px;box-shadow:0 18px 56px rgba(17,48,87,.25)}
+    .note-modal .modal-header{padding:18px 22px 12px;border-bottom:1px solid var(--line)}
+    .note-modal .modal-title{font-size:calc(17px * var(--font-scale,1));font-weight:600}
+    .note-modal .modal-body{min-height:110px;max-height:55vh;padding:20px 22px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+    body[data-theme="dark"]{--brand:#79aaff;--brand2:#48c5c6;--ink:#e7edf5;--mut:#a7b2c2;--line:#364253;--bg:#111923;--side:#101c2c}
+    body[data-theme="dark"] .sidebar{background:linear-gradient(180deg,#142239,#101c2c 60%,#15243a);border-right-color:#293a53;box-shadow:5px 0 24px rgba(0,0,0,.2)}
+    body[data-theme="dark"] .me{background:linear-gradient(120deg,#1d3554,#292747 58%,#18383d);border-color:#344760;color:#e5edf8}
+    body[data-theme="dark"] .me:hover{background:linear-gradient(120deg,#254368,#343052 58%,#1d4549)}
+    body[data-theme="dark"] .me small,body[data-theme="dark"] .grp{color:#a6b8d1}
+    body[data-theme="dark"] .grp:before{box-shadow:0 0 0 3px #263b58}
+    body[data-theme="dark"] .nl{color:#d2deed}
+    body[data-theme="dark"] .nl:hover{background:#20334d;color:#fff}
+    body[data-theme="dark"] .sub{background:linear-gradient(90deg,#17263b,#18263a);border-left-color:#3a5e8a}
+    body[data-theme="dark"] .sub .nl{color:#b9c9de}
+    body[data-theme="dark"] .sub .nl:hover{background:#223752;color:#fff}
+    body[data-theme="dark"] .sub .nl.active{background:#203a5b;color:#a8cdff;box-shadow:inset 3px 0 #5c9fff}
+    body[data-theme="dark"] .nl.active>i:first-child,body[data-theme="dark"] .nl[data-a="grp"].open>i:first-child{color:#fff!important}
+    body[data-theme="dark"] .approval-note-btn{background:#203a5b;border-color:#42658f;color:#b8d7ff}
+    body[data-theme="dark"] .approval-note-btn:hover{background:#294a70}
+    body[data-theme="dark"] .note-modal .modal-content{background:#1b2735;color:var(--ink)}
+    body[data-theme="dark"] .note-modal .modal-header{border-color:var(--line)}
+    body[data-theme="dark"] .dashboard-hero{background:linear-gradient(90deg,rgba(8,27,51,.88) 0%,rgba(10,48,86,.68) 42%,rgba(8,35,65,.2) 100%),url('image/erte-truck-road.png') center 54%/cover no-repeat}
+    body[data-theme="dark"] .tbl th,body[data-theme="dark"] .tbl tfoot td{background:#253243;color:#dce5f0;border-color:var(--line)}
+    body[data-theme="dark"] .tbl tbody tr:hover{background:#202e3e}
+    body[data-theme="dark"] .card-x,body[data-theme="dark"] .kpi{border-color:#364253}
+    body[data-theme="dark"] .kpi>i.bi-truck-flatbed{background:linear-gradient(145deg,#45a7ff,#1765df)}
+    body[data-theme="dark"] .kpi>i.bi-person-badge,body[data-theme="dark"] .kpi>i.bi-people{background:linear-gradient(145deg,#ad7bf5,#7041c5)}
+    body[data-theme="dark"] .kpi>i.bi-diagram-3{background:linear-gradient(145deg,#32c8c0,#07828e)}
+    body[data-theme="dark"] .kpi>i.bi-bell,body[data-theme="dark"] .kpi>i.bi-hourglass-split{background:linear-gradient(145deg,#ffbd55,#e97808)}
+    body[data-theme="dark"] .kpi>i.bi-signpost-2{background:linear-gradient(145deg,#ff8c68,#e44d73)}
+    body[data-theme="dark"] .kpi>i.bi-box-seam{background:linear-gradient(145deg,#40c8dc,#1683b7)}
+    body[data-theme="dark"] .kpi>i.bi-cash-coin,body[data-theme="dark"] .kpi.ok>i.bi-graph-up-arrow{background:linear-gradient(145deg,#43ca8a,#138457)}
+    body[data-theme="dark"] .kpi.bad>i.bi-graph-up-arrow{background:linear-gradient(145deg,#fb8279,#c2413b)}
+    .sp-wrap{position:relative;display:block;min-width:195px}
+    .sp-native{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;margin:0}
+    .sp-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;cursor:pointer;background-image:none}
+    .sp-btn .sp-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .sp-btn.is-empty .sp-txt{color:var(--mut)}
+    .sp-btn .sp-chev{font-size:11px;color:var(--mut);flex:none;transition:transform .15s}
+    .sp-btn[aria-expanded="true"] .sp-chev{transform:rotate(180deg)}
+    .sp-menu{position:fixed;z-index:1090;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(23,43,77,.18);padding:6px;max-height:330px;overflow-y:auto;font-size:calc(13px * var(--font-scale,1))}
+    .sp-grp-btn,.sp-sub-btn,.sp-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:0;background:transparent;color:var(--ink);text-align:left;border-radius:7px;padding:6px 10px;cursor:pointer}
+    .sp-grp-btn{font-weight:600;color:#172b4d;background:#f4f7fb;margin-top:4px}
+    .sp-grp-btn:first-child{margin-top:0}
+    .sp-grp-btn:hover{background:#e7effa}
+    .sp-list{padding:3px 0 4px 10px;display:none}
+    .sp-list.open{display:block}
+    .sp-sub-btn{font-weight:600;color:#40516b;background:#f8fafd;margin-top:3px;padding-left:10px}
+    .sp-sub-btn:hover{background:#e9f1fc}
+    .sp-sub-list{padding:2px 0 2px 12px;display:none;border-left:2px solid #d5e2f4;margin-left:8px}
+    .sp-sub-list.open{display:block}
+    .sp-item{font-weight:400;padding:5px 10px}
+    .sp-item:hover{background:#edf4ff;color:var(--brand)}
+    .sp-item.active{background:var(--brand);color:#fff;font-weight:500}
+    .sp-item.sp-clear{color:var(--mut);font-size:calc(12px * var(--font-scale,1));border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;margin-bottom:4px}
+    body[data-theme="dark"] .sp-menu{background:#1b2735;border-color:#364253;box-shadow:0 14px 36px rgba(0,0,0,.45)}
+    body[data-theme="dark"] .sp-grp-btn{background:#253243;color:#e7edf5}
+    body[data-theme="dark"] .sp-grp-btn:hover{background:#2f4056}
+    body[data-theme="dark"] .sp-sub-btn{background:#202e3e;color:#cfd9ea}
+    body[data-theme="dark"] .sp-sub-btn:hover{background:#2a3b4f}
+    body[data-theme="dark"] .sp-sub-list{border-left-color:#3a506b}
+    body[data-theme="dark"] .sp-item{color:#e7edf5}
+    body[data-theme="dark"] .sp-item:hover{background:#253b58;color:#9cc2ff}
+    body[data-theme="dark"] .sp-item.active{background:var(--brand);color:#fff}
+    @media(max-width:767px){.content{padding:18px 14px}.dashboard-hero{min-height:138px;padding:10px 16px;border-radius:14px}.customer-logo-viewport{min-height:112px}.customer-logo-set{gap:16px;padding-right:16px}.customer-logo{width:74px;height:74px}}
+    @media(prefers-reduced-motion:reduce){.customer-logo-viewport{overflow-x:auto;overflow-y:hidden}.customer-logo-track{position:static;width:max-content;margin:auto;transform:none;animation:none}.customer-logo-set[aria-hidden="true"]{display:none}}
+    @media print{.topbar,.sidebar,.foot,.noprint{display:none!important}.main{margin:0;padding:0}.content{padding:0}.tw{max-height:none}}
+  </style>
+</head>
+<body>
+
+<!-- Top bar: company logo, TIMS name, menu button, bell, logout -->
+<header class="topbar">
+  <div class="logo">
+    <!-- Save your company logo as image/logo.png -->
+    <img src="image/logo.png" alt="Company logo" onerror="this.hidden=true;document.getElementById('logoFb').hidden=false">
+    <span class="logo-fb" id="logoFb" hidden>ERTE</span>
+  </div>
+  <div class="sys"><strong>TIMS</strong></div>
+  <button class="btn btn-light" id="menuBtn" aria-label="Show or hide menu"><i class="bi bi-list"></i></button>
+  <div class="ms-auto d-flex align-items-center gap-2">
+    <a class="btn btn-outline-primary" href="database"><i class="bi bi-database me-1"></i>Database</a>
+    <button class="btn btn-light" id="themeToggleBtn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+      <i class="bi bi-moon-stars" id="themeToggleIcon"></i>
+    </button>
+
+    <button class="btn btn-light position-relative" id="activityNotificationBell" type="button" aria-label="System notifications">
+      <i class="bi bi-bell"></i><span class="bell" id="activityNotificationCount" hidden>0</span>
+    </button>
+    <% if (U.role === "director") { %><button class="btn btn-light position-relative" id="formWorkflowNotificationBell" type="button" aria-label="Incoming forms for review">
+      <i class="bi bi-file-earmark-check"></i><span class="bell" id="formWorkflowNotificationCount" hidden>0</span>
+    </button><% } %>
+    <% if (U.role === "director") { %><button class="btn btn-light position-relative" id="messageNotificationBell" type="button" aria-label="Messages from System Admin">
+      <i class="bi bi-envelope"></i><span class="bell" id="messageNotificationCount" hidden>0</span>
+    </button><% } %>
+    <a class="btn btn-outline-primary" href="<%= dashboardEndpoint %>?logout=1">Logout <i class="bi bi-box-arrow-right ms-1"></i></a>
+  </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+  <button type="button" class="me" id="profileOpen" aria-label="Open profile and settings">
+    <img class="avatar" id="profileAvatar" src="<%= profilePhoto || "" %>" alt="Profile photo" <%= profilePhoto ? "" : "hidden" %> onerror="this.hidden=true;document.getElementById('profileInitials').hidden=false">
+    <div class="avatar" id="profileInitials" <%= profilePhoto ? "hidden" : "" %>><%= initials %></div>
+    <div><strong id="profileDisplayName"><%= userName %></strong></div>
+    <i class="bi bi-gear ms-auto" aria-hidden="true"></i>
+  </button>
+  <p class="grp">MAIN</p>
+  <nav id="nav" aria-label="Main navigation">
+    <button class="nl" data-go="home"><i class="bi bi-house-door"></i>Home</button>
+    <button class="nl" data-a="grp" data-t="Main Menu"><i class="bi bi-list"></i>Main Menu<i class="bi bi-chevron-right chev"></i></button>
+    <ul class="sub">
+      <li>
+        <button class="nl" data-a="grp" data-t="Trucks"><i class="bi bi-truck-flatbed"></i>Trucks<i class="bi bi-chevron-right chev"></i></button>
+        <ul class="sub">
+          <li><button class="nl" data-go="m:trucks">Trucks</button></li>
+          <li><button class="nl" data-go="m:models">Truck models</button></li>
+        </ul>
+      </li>
+      <li><button class="nl" data-go="m:drivers"><i class="bi bi-person-badge"></i>Driver</button></li>
+      <li>
+        <button class="nl" data-a="grp" data-t="Operations"><i class="bi bi-diagram-3"></i>Operations<i class="bi bi-chevron-right chev"></i></button>
+        <ul class="sub">
+          <li><button class="nl" data-go="m:operations">Operation</button></li>
+          <li><button class="nl" data-go="m:regions">Region</button></li>
+          <li><button class="nl" data-go="m:zones">Zone</button></li>
+          <li><button class="nl" data-go="m:woredas">Woreda</button></li>
+          <li><button class="nl" data-go="m:places">Place</button></li>
+          <li><button class="nl" data-go="m:distances">Distance</button></li>
+        </ul>
+      </li>
+      <li>
+        <button class="nl" data-a="grp" data-t="Customers"><i class="bi bi-people"></i>Customers<i class="bi bi-chevron-right chev"></i></button>
+        <ul class="sub">
+          <li><button class="nl" data-go="m:customers">Customers</button></li>
+          <li><button class="nl" data-go="m:outsource">Outsource Customers</button></li>
+        </ul>
+      </li>
+      <li>
+        <button class="nl" data-a="grp" data-t="Performance"><i class="bi bi-speedometer2"></i>Performance<i class="bi bi-chevron-right chev"></i></button>
+        <ul class="sub">
+          <li><button class="nl" data-go="m:performance">ERTE</button></li>
+          <li><button class="nl" data-go="m:osperformance">Outsource</button></li>
+        </ul>
+      </li>
+      <li>
+        <button class="nl" data-a="grp" data-t="Status"><i class="bi bi-activity"></i>Status<i class="bi bi-chevron-right chev"></i></button>
+        <ul class="sub">
+          <li><button class="nl" data-go="m:statuses">Status</button></li>
+          <li><button class="nl" data-go="daily">Daily status registration</button></li>
+          <li><button class="nl" data-go="m:statusgroups">Status group</button></li>
+        </ul>
+      </li>
+      <li><button class="nl" data-go="m:assign"><i class="bi bi-link-45deg"></i>Truck Driver Assign</button></li>
+      <% if (U.role !== "record_officer") { %><li>
+        <button class="nl" data-a="grp" data-t="Reports"><i class="bi bi-bar-chart-line"></i>Reports<i class="bi bi-chevron-right chev"></i></button>
+        <ul class="sub">
+          <li><button class="nl" data-go="r:driver">Performance By A Driver</button></li>
+          <li><button class="nl" data-go="r:drivers">Performance Of All Drivers</button></li>
+          <li><button class="nl" data-go="r:truck">Performance By Truck</button></li>
+          <li><button class="nl" data-go="r:trucks">Performance Of All Trucks</button></li>
+          <li><button class="nl" data-go="r:operation">Performance By Operations</button></li>
+          <li><button class="nl" data-go="r:model">Performance By Model</button></li>
+          <li><button class="nl" data-go="r:datediff">Dispach and Retun Date</button></li>
+          <li><button class="nl" data-go="r:details">Performance Details</button></li>
+          <li><button class="nl" data-go="r:outsource">Performance By Outsource</button></li>
+          <li><button class="nl" data-go="r:freetrucks">All Free Trucks</button></li>
+          <li><button class="nl" data-go="r:freedrivers">All Free Drivers</button></li>
+          <li><button class="nl" data-go="r:statusdate">Status by date</button></li>
+          <li><button class="nl" data-go="r:statusall">Status of all</button></li>
+          <li><button class="nl" data-go="r:statusbygroup">Status by group</button></li>
+          <li><button class="nl" data-go="r:all">All information (Excel)</button></li>
+        </ul>
+      </li><% } %>
+    </ul>
+  </nav>
+</aside>
+
+<div class="main">
+  <main class="content" id="view" aria-live="polite" aria-label="TIMS workspace"></main>
+  <footer class="foot"><span>ERTE &copy; 2026</span><span>TIMS</span></footer>
+</div>
+
+<!-- Add / edit form fields are authored here; the script below supplies data and values. -->
+<div class="modal fade" id="formModal" tabindex="-1" aria-labelledby="formTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable"><form class="modal-content" id="formEl">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="formTitle"></h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body"><div class="row g-3" id="formBody"></div></div>
+    <div class="modal-footer"><span class="me-auto d-flex gap-2" id="formTools" hidden><button type="button" class="btn btn-outline-primary btn-sm" data-a="calcd">Calculate distance</button><button type="button" class="btn btn-outline-primary btn-sm" data-a="calck">Calculate ton-KM</button></span>
+      <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Save</button></div>
+  </form></div>
+</div>
+
+<div class="modal fade" id="profileModal" tabindex="-1" aria-labelledby="profileTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="profileTitle">Profile &amp; settings</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body">
+      <section class="mb-4" aria-labelledby="profileInfoTitle">
+        <h3 class="h6" id="profileInfoTitle">Your information</h3>
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label" for="profileFirstName">First name</label><input class="form-control" id="profileFirstName" maxlength="75" value="<%= profileFirstName %>" autocomplete="given-name" required></div>
+          <div class="col-md-6"><label class="form-label" for="profileLastName">Last name</label><input class="form-control" id="profileLastName" maxlength="75" value="<%= profileLastName %>" autocomplete="family-name" required></div>
+          <div class="col-12"><label class="form-label" for="profilePhone">Phone number</label><input class="form-control" id="profilePhone" type="tel" maxlength="10" inputmode="numeric" value="<%= profilePhone %>" autocomplete="tel" placeholder="09XXXXXXXX"></div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm mt-3" id="saveProfileInfo"><i class="bi bi-person-check"></i> Save profile</button>
+      </section>
+      <hr>
+      <section class="mb-4" aria-labelledby="photoTitle">
+        <h3 class="h6" id="photoTitle">Profile picture</h3>
+        <div class="d-flex align-items-center gap-3">
+          <img class="avatar" id="profilePreview" src="<%= profilePhoto || "" %>" alt="Profile picture preview" <%= profilePhoto ? "" : "hidden" %> onerror="this.hidden=true;document.getElementById('previewInitials').hidden=false">
+          <div class="avatar" id="previewInitials" <%= profilePhoto ? "hidden" : "" %>><%= initials %></div>
+          <div class="flex-grow-1">
+            <label class="form-label" for="profilePhotoInput">Choose a picture (JPG, PNG, or WebP; up to 2 MB)</label>
+            <input class="form-control" type="file" id="profilePhotoInput" accept="image/jpeg,image/png,image/webp">
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-3">
+          <button type="button" class="btn btn-primary btn-sm" id="uploadProfilePhoto"><i class="bi bi-upload"></i> Upload picture</button>
+          <button type="button" class="btn btn-outline-danger btn-sm" id="removeProfilePhoto"><i class="bi bi-trash"></i> Remove picture</button>
+        </div>
+      </section>
+      <hr>
+      <section class="mb-4" aria-labelledby="displayTitle">
+        <h3 class="h6" id="displayTitle">Display preferences</h3>
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label" for="profileFontSize">Font size</label>
+            <select class="form-select" id="profileFontSize"><option value="14">Small (14 px)</option><option value="16">Default (16 px)</option><option value="18">Large (18 px)</option><option value="20">Extra large (20 px)</option></select>
+          </div>
+          <div class="col-md-6"><label class="form-label" for="profileTheme">Appearance</label>
+            <select class="form-select" id="profileTheme"><option value="light">Day</option><option value="dark">Night</option></select>
+          </div>
+        </div>
+      </section>
+      <hr>
+      <section aria-labelledby="passwordTitle">
+        <h3 class="h6" id="passwordTitle">Change password</h3>
+        <div class="row g-3">
+          <% if (U.role === "director") { %><div class="col-12"><label class="form-label" for="directorNewUsername">Username</label><input class="form-control" id="directorNewUsername" maxlength="80" value="<%= U.username %>" autocomplete="username"><div class="form-text">You can keep your current username or enter a new one.</div></div><% } %>
+          <div class="col-12"><label class="form-label" for="currentPassword">Current password</label><input class="form-control" id="currentPassword" type="password" autocomplete="current-password"></div>
+          <div class="col-md-6"><label class="form-label" for="newPassword">New password (8–72 characters)</label><input class="form-control" id="newPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password"></div>
+          <div class="col-md-6"><label class="form-label" for="confirmPassword">Confirm new password</label><input class="form-control" id="confirmPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password"></div>
+        </div>
+        <button type="button" class="btn btn-outline-primary btn-sm mt-3" id="changePassword"><i class="bi bi-key"></i> Change password</button>
+      </section>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button></div>
+  </div></div>
+</div>
+
+<template data-form="trucks">
+  <div class="col-md-6"><label class="form-label" for="f_plate">Plate number *</label><input class="form-control" id="f_plate" data-field="plate" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_type">Vehicle type *</label><select class="form-select" id="f_type" data-field="type" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_chassis">Chassis number</label><input class="form-control" id="f_chassis" data-field="chassis"></div>
+  <div class="col-md-6"><label class="form-label" for="f_engine">Engine number</label><input class="form-control" id="f_engine" data-field="engine"></div>
+  <div class="col-md-6"><label class="form-label" for="f_tyre">Tyre size</label><input class="form-control" id="f_tyre" data-field="tyre"></div>
+  <div class="col-md-6"><label class="form-label" for="f_km">Service in KM</label><input class="form-control" id="f_km" data-field="km" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_price">Purchase price</label><input class="form-control" id="f_price" data-field="price" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_prod">Production date</label><input class="form-control" id="f_prod" data-field="prod" type="date"></div>
+  <div class="col-md-6"><label class="form-label" for="f_start">Service start date</label><input class="form-control" id="f_start" data-field="start" type="date"></div>
+  <div class="col-md-6"><label class="form-label" for="f_active">Status *</label><select class="form-select" id="f_active" data-field="status" required><option value="Active">Active</option><option value="Deactivated">Deactivated</option></select></div>
+</template>
+<template data-form="models">
+  <div class="col-md-6"><label class="form-label" for="f_name">Type / model name *</label><input class="form-control" id="f_name" data-field="name" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_company">Company</label><input class="form-control" id="f_company" data-field="company"></div>
+  <div class="col-md-6"><label class="form-label" for="f_prod">Production date</label><input class="form-control" id="f_prod" data-field="prod" type="date"></div>
+  <div class="col-12"><label class="form-label" for="f_comment">Comment</label><textarea class="form-control" id="f_comment" data-field="comment" rows="2"></textarea></div>
+</template>
+<template data-form="drivers">
+  <div class="col-md-6"><label class="form-label" for="f_id">ID number</label><input class="form-control" id="f_id" data-field="id"></div>
+  <div class="col-md-6"><label class="form-label" for="f_name">Full name *</label><input class="form-control" id="f_name" data-field="name" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_sex">Sex *</label><select class="form-select" id="f_sex" data-field="sex" required><option value="">Select one</option><option>Male</option><option>Female</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_birth">Birth date</label><input class="form-control" id="f_birth" data-field="birth" type="date"></div>
+  <div class="col-md-6"><label class="form-label" for="f_zone">Zone</label><input class="form-control" id="f_zone" data-field="zone"></div>
+  <div class="col-md-6"><label class="form-label" for="f_woreda">Woreda</label><input class="form-control" id="f_woreda" data-field="woreda"></div>
+  <div class="col-md-6"><label class="form-label" for="f_kebele">Kebele</label><input class="form-control" id="f_kebele" data-field="kebele"></div>
+  <div class="col-md-6"><label class="form-label" for="f_house">House number</label><input class="form-control" id="f_house" data-field="house"></div>
+  <div class="col-md-6"><label class="form-label" for="f_mobile">Mobile number</label><input class="form-control" id="f_mobile" data-field="mobile"></div>
+  <div class="col-md-6"><label class="form-label" for="f_hired">Hired date</label><input class="form-control" id="f_hired" data-field="hired" type="date"></div>
+</template>
+<template data-form="operations">
+  <div class="col-md-6"><label class="form-label" for="f_id">Operation ID / requisition no. *</label><input class="form-control" id="f_id" data-field="id" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_customer">Customer name *</label><select class="form-select" id="f_customer" data-field="customer" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_start">Starting date *</label><input class="form-control" id="f_start" data-field="start" type="date" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_region">Region name *</label><select class="form-select" id="f_region" data-field="region" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_vol">Cargo volume in tone</label><input class="form-control" id="f_vol" data-field="vol" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_type">Cargo type *</label><select class="form-select" id="f_type" data-field="type" required><option value="">Select one</option><option>Commercial</option><option>Relief</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_tonkm">Tone KM *</label><input class="form-control" id="f_tonkm" data-field="tonkm" type="number" min="0" step="any" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_tariff">Tariff per ton KM *</label><input class="form-control" id="f_tariff" data-field="tariff" type="number" min="0" step="any" required></div>
+</template>
+<template data-form="regions">
+  <div class="col-md-6"><label class="form-label" for="f_name">Region name *</label><input class="form-control" id="f_name" data-field="name" required></div>
+  <div class="col-12"><label class="form-label" for="f_comment">Comments</label><textarea class="form-control" id="f_comment" data-field="comment" rows="2"></textarea></div>
+</template>
+<template data-form="zones">
+  <div class="col-md-6"><label class="form-label" for="f_name">Zone name *</label><input class="form-control" id="f_name" data-field="name" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_region">Region name *</label><select class="form-select" id="f_region" data-field="region" required><option value="">Select one</option></select></div>
+  <div class="col-12"><label class="form-label" for="f_comment">Comments</label><textarea class="form-control" id="f_comment" data-field="comment" rows="2"></textarea></div>
+</template>
+<template data-form="woredas">
+  <div class="col-md-6"><label class="form-label" for="f_name">Woreda name *</label><input class="form-control" id="f_name" data-field="name" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_zone">Zone name *</label><select class="form-select" id="f_zone" data-field="zone" required><option value="">Select one</option></select></div>
+  <div class="col-12"><label class="form-label" for="f_comment">Comments</label><textarea class="form-control" id="f_comment" data-field="comment" rows="2"></textarea></div>
+</template>
+<template data-form="places">
+  <div class="col-md-6"><label class="form-label" for="f_woreda">Woreda *</label><select class="form-select" id="f_woreda" data-field="woreda" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_name">Destination name *</label><input class="form-control" id="f_name" data-field="name" required></div>
+  <div class="col-12"><label class="form-label" for="f_comment">Comments</label><textarea class="form-control" id="f_comment" data-field="comment" rows="2"></textarea></div>
+</template>
+<template data-form="distances">
+  <div class="col-md-6"><label class="form-label" for="f_from">Origin place *</label><select class="form-select" id="f_from" data-field="from" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_to">Destination place *</label><select class="form-select" id="f_to" data-field="to" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_km">Distance in KM *</label><input class="form-control" id="f_km" data-field="km" type="number" min="0" step="any" required></div>
+</template>
+<template data-form="customers">
+  <div class="col-md-6"><label class="form-label" for="f_name">Customer name *</label><input class="form-control" id="f_name" data-field="name" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_addr">Address</label><input class="form-control" id="f_addr" data-field="addr"></div>
+  <div class="col-md-6"><label class="form-label" for="f_office">Office no</label><input class="form-control" id="f_office" data-field="office"></div>
+  <div class="col-md-6"><label class="form-label" for="f_mobile">Mobile no</label><input class="form-control" id="f_mobile" data-field="mobile"></div>
+  <div class="col-12"><label class="form-label" for="f_remark">Remark</label><textarea class="form-control" id="f_remark" data-field="remark" rows="2"></textarea></div>
+</template>
+<template data-form="outsource">
+  <div class="col-md-6"><label class="form-label" for="f_name">Customer name *</label><input class="form-control" id="f_name" data-field="name" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_addr">Address</label><input class="form-control" id="f_addr" data-field="addr"></div>
+  <div class="col-md-6"><label class="form-label" for="f_office">Office no</label><input class="form-control" id="f_office" data-field="office"></div>
+  <div class="col-md-6"><label class="form-label" for="f_mobile">Mobile no</label><input class="form-control" id="f_mobile" data-field="mobile"></div>
+  <div class="col-12"><label class="form-label" for="f_remark">Remark</label><textarea class="form-control" id="f_remark" data-field="remark" rows="2"></textarea></div>
+</template>
+<template data-form="performance">
+  <div class="col-md-6"><label class="form-label" for="f_trip">Is that a trip? *</label><select class="form-select" id="f_trip" data-field="trip" required><option value="">Select one</option><option>Yes</option><option>No</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_load">Load type *</label><select class="form-select" id="f_load" data-field="load" required><option value="">Select one</option><option>Main Load</option><option>Return load</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_fo">FO number *</label><input class="form-control" id="f_fo" data-field="fo" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_op">Operation ID *</label><select class="form-select" id="f_op" data-field="op" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_dt">Driver and truck *</label><select class="form-select" id="f_dt" data-field="dt" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_date">Date dispatch *</label><input class="form-control" id="f_date" data-field="date" type="date" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_tons">Cargo volume in tone *</label><input class="form-control" id="f_tons" data-field="tons" type="number" min="0" step="any" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_from">Origin place</label><select class="form-select" id="f_from" data-field="from"><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_to">Destination place *</label><select class="form-select" id="f_to" data-field="to" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_dwc">Distance with cargo</label><input class="form-control" id="f_dwc" data-field="dwc" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_dwoc">Distance without cargo</label><input class="form-control" id="f_dwoc" data-field="dwoc" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_tonkm">Tone KM *</label><input class="form-control" id="f_tonkm" data-field="tonkm" type="number" min="0" step="any" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_litre">Fuel in litre</label><input class="form-control" id="f_litre" data-field="litre" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_birr">Fuel in Birr</label><input class="form-control" id="f_birr" data-field="birr" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_perdiem">Perdiem</label><input class="form-control" id="f_perdiem" data-field="perdiem" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_opex">Operational expense</label><input class="form-control" id="f_opex" data-field="opex" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_other">Other expenses</label><input class="form-control" id="f_other" data-field="other" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_ret">Returned?</label><select class="form-select" id="f_ret" data-field="ret"><option value="">Select one</option><option>Not returned</option><option>Returned</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_rdate">Returned date</label><input class="form-control" id="f_rdate" data-field="rdate" type="date"></div>
+  <div class="col-12"><label class="form-label" for="f_comment">Comment</label><textarea class="form-control" id="f_comment" data-field="comment" rows="2"></textarea></div>
+</template>
+<template data-form="osperformance">
+  <div class="col-md-6"><label class="form-label" for="f_trip">Is that a trip? *</label><select class="form-select" id="f_trip" data-field="trip" required><option value="">Select one</option><option>Yes</option><option>No</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_ctype">Cargo type *</label><select class="form-select" id="f_ctype" data-field="ctype" required><option value="">Select one</option><option>Commercial</option><option>Relief</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_os">OS customer name *</label><select class="form-select" id="f_os" data-field="os" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_fo">FO number *</label><input class="form-control" id="f_fo" data-field="fo" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_op">Operation ID *</label><select class="form-select" id="f_op" data-field="op" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_driver">Driver name *</label><input class="form-control" id="f_driver" data-field="driver" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_plate">Plate number *</label><input class="form-control" id="f_plate" data-field="plate" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_date">Date dispatch *</label><input class="form-control" id="f_date" data-field="date" type="date" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_tons">Cargo volume in tone *</label><input class="form-control" id="f_tons" data-field="tons" type="number" min="0" step="any" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_tariff">Tariff *</label><input class="form-control" id="f_tariff" data-field="tariff" type="number" min="0" step="any" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_from">Origin place</label><select class="form-select" id="f_from" data-field="from"><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_to">Destination place *</label><select class="form-select" id="f_to" data-field="to" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_dwc">Distance with cargo</label><input class="form-control" id="f_dwc" data-field="dwc" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_dwoc">Distance without cargo</label><input class="form-control" id="f_dwoc" data-field="dwoc" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_tonkm">Tone KM *</label><input class="form-control" id="f_tonkm" data-field="tonkm" type="number" min="0" step="any" required></div>
+  <div class="col-12"><label class="form-label" for="f_comment">Comment</label><textarea class="form-control" id="f_comment" data-field="comment" rows="2"></textarea></div>
+</template>
+<template data-form="statuses">
+  <div class="col-md-6"><label class="form-label" for="f_plate">Plate number *</label><input class="form-control" id="f_plate" data-field="plate" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_status">Status *</label><select class="form-select" id="f_status" data-field="status" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_date">Registered date *</label><input class="form-control" id="f_date" data-field="date" type="date" required></div>
+</template>
+<template data-form="statusgroups">
+  <div class="col-md-6"><label class="form-label" for="f_name">Name *</label><input class="form-control" id="f_name" data-field="name" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_group">Status group *</label><select class="form-select" id="f_group" data-field="group" required><option value="">Select one</option><option>Operational</option><option>Garage</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_subgroup">Sub-group (Operation)</label><select class="form-select" id="f_subgroup" data-field="subgroup"><option value="">Main (Operation)</option><option value="Others">Others (inside Operation)</option></select></div>
+  <div class="col-12"><label class="form-label" for="f_comment">Comment</label><textarea class="form-control" id="f_comment" data-field="comment" rows="2"></textarea></div>
+</template>
+<template data-form="assign">
+  <div class="col-md-6"><label class="form-label" for="f_plate">Plate number *</label><select class="form-select" id="f_plate" data-field="plate" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_driver">Driver name *</label><select class="form-select" id="f_driver" data-field="driver" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_recv">Date received *</label><input class="form-control" id="f_recv" data-field="recv" type="date" required></div>
+</template>
+
+<!-- Record details & modals -->
+<div class="modal fade" id="showModal" tabindex="-1" aria-labelledby="showTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="showTitle"></h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body p-0" id="showBody"></div>
+  </div></div>
+</div>
+
+<div class="modal fade" id="noteModal" tabindex="-1" aria-labelledby="noteModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content note-modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="noteModalTitle"><i class="bi bi-clock-history me-2 text-primary" aria-hidden="true"></i>Record details</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body" id="noteModalBody"></div>
+  </div></div>
+</div>
+
+<% if (U.role === "director") { %>
+<div class="modal fade" id="notificationsModal" tabindex="-1" aria-labelledby="notificationsTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="notificationsTitle"><i class="bi bi-envelope me-2 text-primary"></i>Messages &amp; replies</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body" id="notificationsBody"><div class="text-muted">Loading messages...</div></div>
+  </div></div>
+</div>
+<% } %>
+<div class="modal fade" id="activityNotificationsModal" tabindex="-1" aria-labelledby="activityNotificationsTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="activityNotificationsTitle"><i class="bi bi-bell me-2 text-primary"></i>System notifications</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body" id="activityNotificationsBody"><div class="text-muted">Loading notifications...</div></div>
+  </div></div>
+</div>
+
+<div id="statusPickerMenu" class="sp-menu" hidden role="listbox" aria-label="Status options"></div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3"><div class="toast" id="toast" role="status"><div class="toast-body" id="toastMsg"></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+(() => {
+'use strict';
+const CSRF = <%- JSON.stringify(CSRF) %>;
+const API_ENDPOINT = <%- JSON.stringify(dashboardEndpoint) %>;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const view = $('#view');
+let CFG = null, OPT = null, CUR = 'home', F = null, D = null, LAST = null, MESSAGE_COUNT = 0;
+const CACHE = {}, ST = {};
+
+/* ---------------- API ---------------- */
+async function api(action, o = {}) {
+  const params = {api: action};
+  Object.entries(o.params || {}).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== '') params[k] = v; });
+  const opt = {method: o.method || 'GET', headers: {'Accept': 'application/json'}, credentials: 'same-origin'};
+  if (opt.method === 'POST') {
+    opt.headers['Content-Type'] = 'application/json';
+    opt.headers['X-CSRF-Token'] = CSRF;
+    opt.body = JSON.stringify(o.body || {});
+  }
+  let res, d;
+  try { res = await fetch(API_ENDPOINT + '?' + new URLSearchParams(params), opt); } catch (e) { throw new Error('Cannot reach the server.'); }
+  try { d = await res.json(); } catch (e) { throw new Error('Unexpected server response.'); }
+  if (res.status === 401) { location.href = 'login'; throw new Error(d.error || 'Session expired.'); }
+  if (!d.ok) throw new Error(d.error || 'Request failed.');
+  return d;
+}
+async function loadOpt(force = false) { if (force || !OPT) OPT = (await api('options')).opt; return OPT; }
+
+/* ---------------- helpers ---------------- */
+const toastEl = $('#toast'), toastObj = bootstrap.Toast.getOrCreateInstance(toastEl, {delay: 4000});
+function toast(msg, bad) {
+  toastEl.classList.remove('text-bg-success', 'text-bg-danger');
+  toastEl.classList.add(bad ? 'text-bg-danger' : 'text-bg-success');
+  $('#toastMsg').textContent = msg;
+  toastObj.show();
+}
+const profileModal = bootstrap.Modal.getOrCreateInstance($('#profileModal'));
+let hasProfilePhoto = <%= profilePhoto ? "true" : "false" %>;
+const personNamePattern = /^\p{L}+(?:[ '\u2019-]\p{L}+)*$/u;
+function bindPersonNameInput(input, opts = {}) {
+  const minParts = Number(opts.minParts || 0);
+  const validate = () => {
+    const val = input.value.trim();
+    if (!val) return input.setCustomValidity('');
+    if (!personNamePattern.test(val)) {
+      return input.setCustomValidity('Use letters, spaces, apostrophes, or hyphens only.');
+    }
+    if (minParts > 0 && val.split(/\s+/).length < minParts) {
+      return input.setCustomValidity('Please enter the full name up to grandfather name (at least 3 names).');
+    }
+    input.setCustomValidity('');
+  };
+  input.addEventListener('input', () => {
+    input.value = input.value.replace(/[^\p{L}\s'\u2019-]/gu, '');
+    validate();
+  });
+  validate();
+}
+function bindMobileInput(input) {
+  input.type = 'tel';
+  input.inputMode = 'numeric';
+  input.maxLength = 10;
+  input.placeholder = '09XXXXXXXX';
+  const validate = () => input.setCustomValidity(input.value && !/^09\d{8}$/.test(input.value)
+    ? 'Enter 10 digits starting with 09.' : '');
+  input.addEventListener('input', () => {
+    input.value = input.value.replace(/\D/g, '').slice(0, 10);
+    validate();
+  });
+  validate();
+}
+bindPersonNameInput($('#profileFirstName'));
+bindPersonNameInput($('#profileLastName'));
+bindMobileInput($('#profilePhone'));
+function setProfilePhoto(photo) {
+  const avatar = $('#profileAvatar'), preview = $('#profilePreview');
+  if (photo) {
+    avatar.src = photo; avatar.hidden = false; $('#profileInitials').hidden = true;
+    preview.src = photo; preview.hidden = false; $('#previewInitials').hidden = true;
+    hasProfilePhoto = true;
+  } else {
+    avatar.removeAttribute('src'); avatar.hidden = true; $('#profileInitials').hidden = false;
+    preview.removeAttribute('src'); preview.hidden = true; $('#previewInitials').hidden = false;
+    hasProfilePhoto = false;
+  }
+  $('#removeProfilePhoto').disabled = !hasProfilePhoto;
+}
+$('#saveProfileInfo').addEventListener('click', async e => {
+  const button = e.currentTarget;
+  const firstName = $('#profileFirstName').value.trim();
+  const lastName = $('#profileLastName').value.trim();
+  const phone = $('#profilePhone').value.trim();
+  if (!firstName || !lastName) return toast('First name and last name are required.', true);
+  if (!$('#profileFirstName').reportValidity() || !$('#profileLastName').reportValidity() || !$('#profilePhone').reportValidity()) return;
+  button.disabled = true;
+  try {
+    const result = await api('profile_save', {method: 'POST', body: {
+      first_name: firstName, last_name: lastName, phone_number: phone
+    }});
+    CFG.user.name = result.name;
+    $('#profileDisplayName').textContent = result.name;
+    const initials = result.name.trim().split(/\s+/).slice(0, 2).map(part => [...part][0]).join('').toUpperCase();
+    $('#profileInitials').textContent = initials;
+    $('#previewInitials').textContent = initials;
+    toast('Profile information saved.');
+  } catch (err) { toast(err.message, true); }
+  button.disabled = false;
+});
+function profilePrefsKey() { return 'tims.profile.' + CFG.user.id; }
+function applyProfilePreferences(prefs) {
+  const fontSize = ['14', '16', '18', '20'].includes(String(prefs.fontSize)) ? String(prefs.fontSize) : '14';
+  const theme = prefs.theme === 'dark' ? 'dark' : 'light';
+  const fontScale = Number(fontSize) / 14;
+  document.body.style.setProperty('--app-font-size', fontSize + 'px');
+  document.body.style.setProperty('--font-scale', String(fontScale));
+  document.documentElement.style.fontSize = (16 * fontScale) + 'px';
+  document.body.dataset.theme = theme;
+  $('#profileFontSize').value = fontSize;
+  $('#profileTheme').value = theme;
+  const themeBtn = $('#themeToggleBtn');
+  const themeIcon = $('#themeToggleIcon');
+  if (themeBtn && themeIcon) {
+    const isDark = theme === 'dark';
+    themeIcon.className = isDark ? 'bi bi-sun' : 'bi bi-moon-stars';
+    themeBtn.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+    themeBtn.setAttribute('aria-label', themeBtn.title);
+  }
+}
+function saveProfilePreferences() {
+  try {
+    const prefs = {fontSize: $('#profileFontSize').value, theme: $('#profileTheme').value};
+    localStorage.setItem(profilePrefsKey(), JSON.stringify(prefs));
+    applyProfilePreferences(prefs);
+  } catch (e) {
+    toast('Could not save display preferences in this browser.', true);
+  }
+}
+async function uploadProfilePhoto() {
+  const file = $('#profilePhotoInput').files[0];
+  if (!file) return toast('Choose a picture to upload.', true);
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return toast('Choose a JPG, PNG, or WebP image.', true);
+  if (file.size < 1 || file.size > 2 * 1024 * 1024) return toast('Image must be no larger than 2 MB.', true);
+  const form = new FormData();
+  form.append('photo', file);
+  let response, data;
+  try {
+    response = await fetch(API_ENDPOINT + '?api=profile_photo', {
+      method: 'POST', headers: {'Accept': 'application/json', 'X-CSRF-Token': CSRF},
+      credentials: 'same-origin', body: form
+    });
+  } catch (e) { throw new Error('Cannot reach the server.'); }
+  try { data = await response.json(); } catch (e) { throw new Error('Unexpected server response.'); }
+  if (response.status === 401) { location.href = 'login'; throw new Error(data.error || 'Session expired.'); }
+  if (!data.ok) throw new Error(data.error || 'Request failed.');
+  setProfilePhoto(data.photo);
+  $('#profilePhotoInput').value = '';
+  toast('Profile picture updated.');
+}
+$('#profileOpen').addEventListener('click', () => profileModal.show());
+$('#profileFontSize').addEventListener('change', saveProfilePreferences);
+$('#profileTheme').addEventListener('change', saveProfilePreferences);
+$('#themeToggleBtn').addEventListener('click', () => {
+  $('#profileTheme').value = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+  saveProfilePreferences();
+});
+$('#uploadProfilePhoto').addEventListener('click', async e => {
+  const button = e.currentTarget;
+  button.disabled = true;
+  try { await uploadProfilePhoto(); } catch (err) { toast(err.message, true); }
+  button.disabled = false;
+});
+$('#removeProfilePhoto').addEventListener('click', async e => {
+  if (!hasProfilePhoto) return;
+  const button = e.currentTarget;
+  button.disabled = true;
+  try {
+    await api('profile_photo_remove', {method: 'POST'});
+    setProfilePhoto(null);
+    toast('Profile picture removed.');
+  } catch (err) { toast(err.message, true); }
+  button.disabled = !hasProfilePhoto;
+});
+$('#changePassword').addEventListener('click', async e => {
+  const button = e.currentTarget;
+  const currentPassword = $('#currentPassword').value;
+  const newPassword = $('#newPassword').value;
+  const confirmPassword = $('#confirmPassword').value;
+  if (!currentPassword || !newPassword || !confirmPassword) return toast('Fill in all password fields.', true);
+  const username = $('#directorNewUsername') ? ($('#directorNewUsername').value.trim() || CFG.user.username) : '';
+  button.disabled = true;
+  try {
+    const result = await api('password_change', {method: 'POST', body: {current_password: currentPassword, new_password: newPassword, confirm_password: confirmPassword, username}});
+    CFG.user.username = result.username;
+    if ($('#directorNewUsername')) $('#directorNewUsername').value = result.username;
+    $('#currentPassword').value = $('#newPassword').value = $('#confirmPassword').value = '';
+    toast('Password changed successfully.');
+  } catch (err) { toast(err.message, true); }
+  button.disabled = false;
+});
+const isNum = t => t === 'n' || t === 'm' || t === 'p';
+function fmt(t, v) {
+  if (v === null || v === undefined || v === '') return '<span class="text-muted">&ndash;</span>';
+  if (t === 'n' && !isNaN(v)) return Number(v).toLocaleString('en-US', {maximumFractionDigits: 2});
+  if (t === 'm' && !isNaN(v)) return Number(v).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  if (t === 'p' && !isNaN(v)) return Number(v).toFixed(1) + '%';
+  if (t === 'd' && /^\d{4}-\d{2}-\d{2}/.test(String(v))) return String(v).slice(8, 10) + '/' + String(v).slice(5, 7) + '/' + String(v).slice(0, 4);
+  if (t === 'a') return `<span class="${v === 'Active' ? 'st-act' : 'st-deact'}">${esc(v)}</span>`;
+  return esc(v);
+}
+const nf = v => Number(v || 0).toLocaleString('en-US', {maximumFractionDigits: 2});
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const findRow = (m, id) => (CACHE[m] || []).find(r => String(r[CFG.mods[m].pk]) === String(id));
+function setMessageCount(count, announce = false) {
+  const next = Number(count || 0);
+  if (announce && next > MESSAGE_COUNT) toast('You have a new message in your conversation.');
+  MESSAGE_COUNT = next;
+  const badge = $('#messageNotificationCount');
+  if (badge) { badge.textContent = next > 99 ? '99+' : String(next); badge.hidden = next === 0; }
+}
+async function refreshMessageCount(announce = false) {
+  if (!CFG || CFG.user.role_code !== 'director') return;
+  try { setMessageCount((await api('notification_count')).count, announce); }
+  catch (error) { console.error('Could not refresh Director message notifications.', error); }
+}
+let ACTIVITY_NOTIFICATION_COUNT = 0;
+let WORKFLOW_PENDING_COUNT = null;
+function setActivityNotificationCount(count, announce = false) {
+  const next = Number(count || 0);
+  if (announce && next > ACTIVITY_NOTIFICATION_COUNT) toast(`You have ${next - ACTIVITY_NOTIFICATION_COUNT} new system notification${next - ACTIVITY_NOTIFICATION_COUNT === 1 ? '' : 's'}.`, true);
+  ACTIVITY_NOTIFICATION_COUNT = next;
+  const badge = $('#activityNotificationCount');
+  if (badge) {
+    badge.textContent = next > 99 ? '99+' : String(next);
+    badge.hidden = next === 0;
+  }
+}
+async function refreshActivityNotificationCount(announce = false) {
+  try { setActivityNotificationCount((await api('activity_notification_count')).count, announce); }
+  catch (error) { console.error('Could not refresh system notifications.', error); }
+}
+async function refreshDashboardFormNotifications(announce = false) {
+  const section = $('#dashboardFormNotifications');
+  if (!CFG || CFG.user.role_code !== 'director') return;
+  try {
+    const response = await fetch('form_workflow_api?action=inbox', {
+      cache: 'no-store',
+      credentials: 'same-origin'
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
+    const pages = {
+      bonas: ['Operational expense form', 'bonas'],
+      panishform: ['Penalty payment form', 'panishform'],
+      oil: ['Fuel purchase form', 'oil']
+    };
+    const rows = Array.isArray(data.inbox) ? data.inbox : [];
+    if (announce && WORKFLOW_PENDING_COUNT !== null && rows.length > WORKFLOW_PENDING_COUNT) {
+      const added = rows.length - WORKFLOW_PENDING_COUNT;
+      toast(`You have ${added} new form${added === 1 ? '' : 's'} waiting for your review.`);
+    }
+    WORKFLOW_PENDING_COUNT = rows.length;
+    const badge = $('#formWorkflowNotificationCount');
+    if (badge) {
+      badge.textContent = rows.length > 99 ? '99+' : String(rows.length);
+      badge.hidden = rows.length === 0;
+    }
+    if (section) section.innerHTML = `<div class="d-flex align-items-center gap-2 mb-2"><h2 class="h6 mb-0">Forms waiting for your review</h2><span class="badge text-bg-primary">${rows.length}</span></div>` +
+      (rows.length ? `<div class="list-group list-group-flush">${rows.map(item => {
+        const page = pages[item.form_type];
+        if (!page) return '';
+        const date = new Date(String(item.updated_at || '').replace(' ', 'T'));
+        const dateLabel = Number.isNaN(date.getTime()) ? item.updated_at : date.toLocaleString();
+        return `<a class="list-group-item list-group-item-action px-0 d-flex flex-wrap justify-content-between align-items-center gap-2" href="${page[1]}?workflow=${encodeURIComponent(item.workflow_id)}">
+          <span><strong>${esc(page[0])}</strong><span class="badge text-bg-light ms-2">${Number(item.has_checked) ? 'Awaiting approval' : 'Awaiting check'}</span><span class="text-muted"> · From ${esc(item.sender_name || 'Director')}</span></span>
+          <span class="small text-muted">${esc(dateLabel)}</span>
+        </a>`;
+      }).join('')}</div>` : '<div class="text-muted small">No incoming forms are waiting for your review.</div>');
+  } catch (error) {
+    console.error('Could not refresh form workflow notifications.', error);
+    if (section) section.innerHTML = `<div class="alert alert-danger mb-0 py-2">Could not load incoming forms: ${esc(error.message)}</div>`;
+  }
+}
+const activityNotificationsModal = bootstrap.Modal.getOrCreateInstance($('#activityNotificationsModal'));
+async function openActivityNotifications() {
+  const body = $('#activityNotificationsBody');
+  body.innerHTML = '<div class="text-muted">Loading notifications...</div>';
+  activityNotificationsModal.show();
+  try {
+    const data = await api('activity_notifications');
+    body.innerHTML = data.rows.length ? data.rows.map(notification => `<article class="border rounded-3 p-3 mb-3 ${notification.read_at ? '' : 'border-primary'}" data-activity-notification="${Number(notification.notification_id)}">
+      <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+        <strong>${esc(notification.actor_name || 'System Admin')}</strong>
+        <span class="small text-muted text-nowrap">${esc(String(notification.created_at || '').slice(0, 16))}</span>
+      </div>
+      <div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(notification.message)}</div>
+      ${notification.read_at ? '<div class="small text-muted mt-2">Read</div>' : '<div class="small text-primary mt-2">New</div>'}
+    </article>`).join('') : '<div class="text-center text-muted py-4"><i class="bi bi-bell-slash fs-2 d-block mb-2"></i>No system notifications.</div>';
+    const unreadIds = data.rows.filter(notification => !notification.read_at)
+      .map(notification => Number(notification.notification_id)).filter(id => id > 0);
+    if (unreadIds.length) {
+      await api('activity_notifications_read', {method: 'POST', body: {ids: unreadIds}});
+      body.querySelectorAll('[data-activity-notification]').forEach(item => item.classList.remove('border-primary'));
+      body.querySelectorAll('.text-primary').forEach(item => { item.textContent = 'Read'; item.classList.replace('text-primary', 'text-muted'); });
+    }
+    await refreshActivityNotificationCount();
+  } catch (error) {
+    body.innerHTML = `<div class="alert alert-danger">${esc(error.message)}</div>`;
+  }
+}
+async function openNotifications() {
+  const body = $('#notificationsBody');
+  body.innerHTML = '<div class="text-muted">Loading messages...</div>';
+  notificationsModal.show();
+  try {
+    const data = await api('notifications');
+    body.innerHTML = data.rows.length ? data.rows.map(message => `<article class="border rounded-3 p-3 mb-3 ${message.read_at ? '' : 'border-primary'}" data-message-thread="${Number(message.message_id)}">
+      <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+        <strong>${esc(message.sender_name || 'System Admin')}</strong>
+        <span class="small text-muted text-nowrap">${esc(String(message.sent_at || '').slice(0, 16))}</span>
+      </div>
+      <div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(message.message)}</div>
+      ${message.replies.map(reply => `<div class="border-top mt-3 pt-3">
+        <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+          <strong>${esc(reply.sender_name || 'System Admin')}</strong>
+          <span class="small text-muted text-nowrap">${esc(String(reply.sent_at || '').slice(0, 16))}</span>
+        </div>
+        <div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(reply.message)}</div>
+        ${Number(reply.sender_id) === Number(CFG.user.id) ? '' : (reply.director_read_at ? '<div class="small text-muted mt-2">Read</div>' : '<div class="small text-primary mt-2" data-director-reply-unread>New</div>')}
+      </div>`).join('')}
+      <form class="mt-3" data-message-reply-form>
+        <label class="form-label small" for="directorReply${Number(message.message_id)}">Reply</label>
+        <textarea class="form-control mb-2" id="directorReply${Number(message.message_id)}" rows="2" maxlength="2000" required placeholder="Write a reply..."></textarea>
+        <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-reply me-1"></i>Send reply</button>
+      </form>
+    </article>`).join('') : '<div class="text-center text-muted py-4"><i class="bi bi-inbox fs-2 d-block mb-2"></i>No messages yet.</div>';
+    const unreadIds = data.rows.filter(message => !message.read_at).map(message => Number(message.message_id)).filter(id => id > 0);
+    if (unreadIds.length) {
+      await api('notifications_read', {method: 'POST', body: {ids: unreadIds}});
+      body.querySelectorAll('[data-message-thread]').forEach(thread => thread.classList.remove('border-primary'));
+    }
+    const unreadReplyIds = data.rows.flatMap(message => message.replies
+      .filter(reply => Number(reply.sender_id) !== Number(CFG.user.id) && !reply.director_read_at)
+      .map(reply => Number(reply.reply_id))).filter(id => id > 0);
+    if (unreadReplyIds.length) {
+      await api('message_replies_read', {method: 'POST', body: {ids: unreadReplyIds}});
+      body.querySelectorAll('[data-director-reply-unread]').forEach(el => {
+        el.textContent = 'Read';
+        el.classList.replace('text-primary', 'text-muted');
+        el.removeAttribute('data-director-reply-unread');
+      });
+    }
+    await refreshMessageCount();
+  } catch (error) {
+    body.innerHTML = `<div class="alert alert-danger">${esc(error.message)}</div>`;
+  }
+}
+const notificationsBodyEl = $('#notificationsBody');
+if (notificationsBodyEl) {
+  notificationsBodyEl.addEventListener('submit', async e => {
+    const form = e.target.closest('[data-message-reply-form]');
+    if (!form) return;
+    e.preventDefault();
+    const thread = form.closest('[data-message-thread]');
+    const textarea = $('textarea', form);
+    const button = $('button[type=submit]', form);
+    const message = textarea.value.trim();
+    if (!message) return toast('Write a reply before sending.', true);
+    button.disabled = true;
+    try {
+      await api('message_reply', {method: 'POST', body: {message_id: Number(thread.dataset.messageThread), message}});
+      await openNotifications();
+      toast('Reply sent to System Admin.');
+    } catch (error) { toast(error.message, true); }
+    button.disabled = false;
+  });
+}
+async function refresh() { OPT = null; await render(); }
+
+/* ---------------- Excel export ---------------- */
+function safeSheet(n, used) {
+  let b = String(n).replace(/[\\\/\?\*\[\]:]/g, ' ').trim().slice(0, 28) || 'Sheet', s = b, i = 2;
+  while (used.has(s.toLowerCase())) s = b + ' ' + i++;
+  used.add(s.toLowerCase());
+  return s;
+}
+function sectionRows(s) {
+  const raw = (t, v) => (v === null || v === undefined) ? '' : (isNum(t) && v !== '' && !isNaN(v) ? Number(v) : v);
+  const rows = [s.cols.map(c => c[1])].concat(s.rows.map(r => s.cols.map(c => raw(c[2], r[c[0]]))));
+  if (s.totals) rows.push(s.cols.map(c => s.totals[c[0]] === undefined ? '' : raw(c[2], s.totals[c[0]])));
+  return rows;
+}
+function exportSections(name, sections) {
+  sections = sections.filter(s => s.rows.length);
+  if (!sections.length) { toast('Nothing to export.', true); return; }
+  if (window.XLSX) {
+    const wb = XLSX.utils.book_new(), used = new Set();
+    sections.forEach(s => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sectionRows(s)), safeSheet(s.title, used)));
+    XLSX.writeFile(wb, name + '.xlsx');
+  } else {
+    const csv = sectionRows(sections[0]).map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], {type: 'text/csv'}));
+    a.download = name + '.csv'; a.click();
+  }
+}
+
+/* ---------------- navigation ---------------- */
+function setActive(key) {
+  $$('#nav .nl[data-go]').forEach(b => b.classList.toggle('active', b.dataset.go === key));
+  const active = $(`#nav .nl[data-go="${key}"]`);
+  if (!active) return;
+  $$('#nav .nl[data-a="grp"]').forEach(group => {
+    const submenu = group.parentElement === $('#nav')
+      ? group.nextElementSibling
+      : group.parentElement.querySelector(':scope > .sub');
+    if (submenu && submenu.contains(active)) {
+      group.classList.add('open');
+      submenu.classList.add('open');
+    }
+  });
+}
+function go(key) { if (location.hash === '#' + key) render(); else location.hash = key; }
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-a="grp"]');
+  if (g) {
+    const submenu = g.parentElement === $('#nav')
+      ? g.nextElementSibling
+      : g.parentElement.querySelector(':scope > .sub');
+    if (submenu) {
+      g.classList.toggle('open');
+      submenu.classList.toggle('open');
+    }
+    return;
+  }
+  const b = e.target.closest('[data-go]');
+  if (b) { go(b.dataset.go); if (innerWidth < 992) document.body.classList.remove('sb-show'); }
+});
+$('#menuBtn').addEventListener('click', () => document.body.classList.toggle(innerWidth < 992 ? 'sb-show' : 'sb-hide'));
+window.addEventListener('hashchange', render);
+
+async function render() {
+  closeStatusPicker();
+  const key = (location.hash || '#home').slice(1) || 'home';
+  CUR = key; setActive(key);
+  view.innerHTML = '<div class="text-center text-muted py-5"><div class="spinner-border spinner-border-sm me-2"></div>Loading&hellip;</div>';
+  try {
+    if (key === 'home') await vHome();
+    else if (key === 'daily') await vDaily();
+    else if (key.startsWith('m:') && CFG.mods[key.slice(2)]) await vModule(key.slice(2));
+    else if (key.startsWith('r:') && REPS[key.slice(2)]) {
+      if (CFG.can.reports === false) { toast('You do not have permission to view reports.', true); return vHome(); }
+      await vReport(key.slice(2));
+    }
+    else await vHome();
+  } catch (e) { view.innerHTML = `<div class="alert alert-danger">${esc(e.message)}</div>`; }
+  scrollTo(0, 0);
+}
+
+/* ---------------- home dashboard ---------------- */
+async function vHome() {
+  const d = await api('dashboard'), c = d.counts, m = d.month, o = d.os;
+  const kpi = (ic, l, v, s, cls, target, report = false) => `<div class="col-6 col-xl-3"><a class="kpi-link" href="${target}"${report ? ' data-dashboard-report="current-month"' : ''} aria-label="View ${l} details"><div class="kpi ${cls || ''}"><i class="bi ${ic}" aria-hidden="true"></i><div><div class="kl">${l}</div><div class="kv">${v}</div>${s ? `<div class="ks">${s}</div>` : ''}</div></div></a></div>`;
+  const customers = [
+    ['red-cross-society.png', 'Ethiopian Red Cross Society'],
+    ['wfp.png', 'World Food Programme'],
+    ['red-cross.png', 'Red Cross'],
+    ['esl.png', 'Ethiopian Shipping and Logistics'],
+    ['food-for-the-hungry.png', 'Food for the Hungry']
+  ];
+  const customerLogoSet = hidden => `<div class="customer-logo-set"${hidden ? ' aria-hidden="true"' : ' role="list" aria-label="Our customers"'}>${customers.map(([file, name]) =>
+    `<div class="customer-logo" title="${name}"${hidden ? '' : ' role="listitem"'}><img src="image/customers/${file}" alt="${hidden ? '' : name}" loading="eager"></div>`
+  ).join('')}</div>`;
+  const totalTrucks = c.trucks || 0, reg = d.groups.reduce((s, g) => s + Number(g.c), 0);
+  const bars = d.groups.map(g => `<div class="mb-2"><div class="d-flex justify-content-between small"><span>${esc(g.name)} <span class="text-muted">(${esc(g.group_type)})</span></span><strong>${g.c}</strong></div>
+      <div class="bar ${g.group_type === 'Garage' ? 'g' : ''}"><span style="width:${totalTrucks ? Math.min(100, g.c / totalTrucks * 100) : 0}%"></span></div></div>`).join('');
+  const ops = d.ops.map(r => { const p = Number(r.cargo_volume_tons) > 0 ? Math.min(100, Number(r.lifted) / Number(r.cargo_volume_tons) * 100) : 0;
+    return `<tr><td>${esc(r.operation_code)}</td><td>${esc(r.customer_name)}</td><td class="num">${nf(r.lifted)} / ${nf(r.cargo_volume_tons)}</td><td style="min-width:110px"><div class="bar"><span style="width:${p}%"></span></div></td><td class="num">${p.toFixed(0)}%</td></tr>`; }).join('');
+  view.innerHTML = `  <section class="dashboard-hero" aria-label="Customer logos">
+    <div class="customer-logo-viewport">
+      <div class="customer-logo-track">${customerLogoSet(false)}${customerLogoSet(true)}</div>
+    </div>
+  </section>
+  <div class="row g-3 mb-3">
+    ${kpi('bi-truck-flatbed', 'Trucks', nf(c.trucks), `${nf(c.free_trucks)} without driver`, '', '#m:trucks')}
+    ${kpi('bi-person-badge', 'Drivers', nf(c.drivers), `${nf(c.free_drivers)} without truck`, '', '#m:drivers')}
+    ${kpi('bi-diagram-3', 'Operations', nf(c.operations), `${nf(c.customers)} customers`, '', '#m:operations')}
+    ${kpi('bi-people', 'Customers', nf(c.customers), '', '', '#m:customers')}
+  </div>
+  ${CFG.user.role_code === 'director' ? '<section class="card-x mb-3" id="dashboardFormNotifications"><div class="text-muted small">Loading incoming forms…</div></section>' : ''}
+  <h2 class="h6 text-muted mb-2">ERTE performance &ndash; ${esc(d.month_label)}</h2>
+  <div class="row g-3 mb-3">
+    ${kpi('bi-signpost-2', 'Trips', nf(m.trips), '', '', '#r:details', true)}${kpi('bi-box-seam', 'Ton-KM', nf(m.ton_km), '', '', '#r:details', true)}
+    ${kpi('bi-cash-coin', 'Revenue (Birr)', nf(m.revenue), 'Expense ' + nf(m.expense), 'ok', '#r:details', true)}
+    ${kpi('bi-graph-up-arrow', 'Operating profit', nf(m.profit), 'Outsource revenue ' + nf(o.revenue), Number(m.profit) < 0 ? 'bad' : 'ok', '#r:details', true)}
+  </div>
+  <div class="row g-3">
+    <div class="col-lg-5"><div class="card-x h-100"><h2 class="h6 mb-3">Truck status today <span class="text-muted fw-normal">(${nf(reg)} of ${nf(totalTrucks)} registered)</span></h2>${bars || '<p class="text-muted mb-0">No status groups yet.</p>'}
+      <a href="#daily" class="btn btn-sm btn-outline-primary mt-2">Register daily status</a></div></div>
+    <div class="col-lg-7"><div class="card-x h-100 p-0"><h2 class="h6 p-3 pb-2 mb-0">Latest operations</h2>${ops ? `<div class="tw"><table class="tbl"><thead><tr><th>Operation</th><th>Customer</th><th class="num">Lifted / planned (t)</th><th>Progress</th><th></th></tr></thead><tbody>${ops}</tbody></table></div>` : '<div class="empty">No operations yet.</div>'}</div></div>
+  </div>`;
+  centerCustomerLogoTrack();
+  if (CFG.user.role_code === 'director') await refreshDashboardFormNotifications();
+}
+
+function centerCustomerLogoTrack() {
+  const viewport = document.querySelector('.customer-logo-viewport');
+  if (!viewport) return;
+  const track = viewport.querySelector('.customer-logo-track');
+  const firstSet = track && track.querySelector('.customer-logo-set');
+  if (!track || !firstSet) return;
+  const groupWidth = firstSet.getBoundingClientRect().width;
+  track.style.setProperty('--logo-group-width', `${groupWidth}px`);
+  track.style.setProperty('--logo-start', `${Math.max(0, (viewport.clientWidth - groupWidth) / 2)}px`);
+}
+window.addEventListener('resize', centerCustomerLogoTrack);
+
+/* ---------------- module tables (DataTables-style: Show entries, Search, sortable headers, Details icon) ---------------- */
+/* part: '' = all icons, 'edit' = only edit, 'del' = only delete.  plain = small coloured icons (table), otherwise buttons */
+function rowActions(m, r, part, plain) {
+  const id = r[CFG.mods[m].pk], rv = CFG.can.review, canWrite = CFG.can.write !== false;
+  const canEdit = canWrite && (rv || CFG.can.edit || Number(r.entered_by) === CFG.user.id);
+  const a = (act, cls, pc, ic, t) => plain
+    ? `<button type="button" class="dt-ic ${pc}" data-act="${act}" data-m="${m}" data-id="${id}" title="${t}"><i class="bi ${ic}"></i></button>`
+    : `<button class="btn btn-sm ${cls}" data-act="${act}" data-m="${m}" data-id="${id}" title="${t}"><i class="bi ${ic}"></i></button> `;
+  if (part === 'edit') return canEdit ? a('edit', 'btn-outline-primary', 'ic-edit', 'bi-pencil-square', 'Edit') : '';
+  if (part === 'del') return rv ? a('del', 'btn-outline-danger', 'ic-del', 'bi-trash', 'Delete') : '';
+  let h = '';
+  if (plain && m === 'assign') h += a('show', '', 'ic-edit', 'bi-eye', 'Show');
+  if (m === 'assign' && rv && r.assignment_status === 'Attached') h += a('detach', 'btn-outline-secondary', 'ic-mute', 'bi-link-45deg', 'Detach driver');
+  if (canEdit) h += a('edit', 'btn-outline-primary', 'ic-edit', 'bi-pencil-square', 'Edit');
+  if (rv && !(plain && m === 'customers') && !(plain && m === 'outsource')) h += a('del', 'btn-outline-danger', 'ic-del', 'bi-trash', 'Delete');
+  return h;
+}
+/* o.dt = table of a list screen (sortable, Details column) */
+function tableHTML(m, rows, o = {}) {
+  const M = CFG.mods[m], ui = M.ui || {}, st = ST[m] || {}, dt = !!o.dt;
+  if (!rows.length) return '<div class="empty"><i class="bi bi-inbox fs-3 d-block mb-2"></i>No records found.</div>';
+  const th = M.cols.map((c, i) => {
+    const cls = [isNum(c[2]) ? 'num' : '', dt ? 'srt' : '', dt && st.sort === i ? (st.dir > 0 ? 'asc' : 'desc') : ''].filter(Boolean).join(' ');
+    return `<th class="${cls}"${dt ? ` data-act="sort" data-m="${m}" data-i="${i}"` : ''}>${esc(c[1])}</th>`;
+  }).join('');
+  const thTail = !dt ? '<th>Entered by</th><th></th>' : (ui.split ? '<th>Edit</th><th>Delete</th>' : `<th>${esc(ui.act || 'Details')}</th>`);
+  const noteDetail = r => Number(r.is_edited)
+    ? `<button type="button" class="approval-note-btn" data-act="note" data-m="${esc(m)}" data-id="${esc(r[CFG.mods[m].pk])}"><i class="bi bi-chat-left-text" aria-hidden="true"></i>View detail</button>` : '';
+  const note = r => Number(r.is_edited) ? `<div class="dt-st">${noteDetail(r)}</div>` : '';
+  const body = rows.map(r => {
+    const cells = M.cols.map(c => `<td class="${isNum(c[2]) ? 'num' : ''}">${fmt(c[2], r[c[0]])}</td>`).join('');
+    let tail;
+    if (!dt) tail = `<td class="small text-muted">${esc(r.entered_name || '')}</td><td class="act">${rowActions(m, r)}</td>`;
+    else if (ui.split) tail = `<td class="ac">${rowActions(m, r, 'edit', true)}${note(r)}</td><td class="ac">${rowActions(m, r, 'del', true)}</td>`;
+    else tail = `<td class="ac">${rowActions(m, r, '', true)}${note(r)}</td>`;
+    return `<tr>${cells}${tail}</tr>`;
+  }).join('');
+  return `<table class="tbl${dt ? ' dt' : ''}"><thead><tr>${th}${thTail}</tr></thead><tbody>${body}</tbody></table>`;
+}
+function filtered(m) {
+  const st = ST[m], q = st.q.trim().toLowerCase();
+  return CACHE[m].filter(r => {
+    if (!q) return true;
+    const value = st.field === '__address' && m === 'drivers'
+      ? ['zone', 'woreda', 'kebele', 'house_number'].map(key => r[key] ?? '').join(' ')
+      : st.field && st.field !== '*' ? r[st.field] : Object.values(r).join(' ');
+    return String(value ?? '').toLowerCase().includes(q);
+  });
+}
+function sortRows(m, rows) {
+  const st = ST[m], c = CFG.mods[m].cols[st.sort];
+  if (!c) return rows;
+  const k = c[0], num = isNum(c[2]) || c[2] === 'i';
+  const empty = v => v === null || v === undefined || v === '';
+  return rows.slice().sort((a, b) => {
+    const x = a[k], y = b[k];
+    if (empty(x) || empty(y)) return empty(x) && empty(y) ? 0 : (empty(x) ? 1 : -1);
+    const d = num && !isNaN(x) && !isNaN(y) ? parseFloat(x) - parseFloat(y) : String(x).localeCompare(String(y), undefined, {numeric: true, sensitivity: 'base'});
+    return d * st.dir;
+  });
+}
+function drawTable(m) {
+  const st = ST[m], rows = sortRows(m, filtered(m)), total = CACHE[m].length;
+  const size = st.size > 0 ? st.size : Math.max(rows.length, 1);
+  const pages = Math.max(1, Math.ceil(rows.length / size));
+  if (st.page > pages) st.page = pages;
+  const from = rows.length ? (st.page - 1) * size : 0, slice = rows.slice(from, from + size);
+  const info = rows.length ? `Showing ${from + 1} to ${from + slice.length} of ${rows.length} entries` + (rows.length !== total ? ` (filtered from ${total} total entries)` : '') : 'Showing 0 to 0 of 0 entries';
+  const pg = (label, p, dis, on) => `<button type="button" class="pgb${on ? ' on' : ''}" data-act="page" data-m="${m}" data-p="${p}" ${dis ? 'disabled' : ''}>${label}</button>`;
+  const set = [...new Set([1, pages, st.page - 1, st.page, st.page + 1])].filter(p => p >= 1 && p <= pages).sort((a, b) => a - b);
+  let nums = '', prev = 0;
+  set.forEach(p => { if (p - prev > 1) nums += '<span class="pgd">&hellip;</span>'; nums += pg(p, p, false, p === st.page); prev = p; });
+  $('#tbl').innerHTML = `<div class="tw">${tableHTML(m, slice, {dt: true})}</div>
+    <div class="dtfoot noprint"><span>${info}</span><span>${pg('Previous', st.page - 1, st.page <= 1)}${nums}${pg('Next', st.page + 1, st.page >= pages)}</span></div>`;
+}
+async function vModule(m) {
+  const M = CFG.mods[m], ui = M.ui || {};
+  const st = ST[m] = ST[m] || {q: '', field: '*', page: 1, size: ui.size === undefined ? 10 : ui.size, sort: 0, dir: 1};
+  CACHE[m] = (await api('list', {params: {m}})).rows;
+  const crumb = ['<a href="#home">Home</a>'].concat((ui.crumb || [M.title]).map((c, i, a) => i === a.length - 1 ? `<span class="cl">${esc(c)}</span>` : `<span>${esc(c)}</span>`)).join(' / ');
+  view.innerHTML = `<nav class="crumb noprint">${crumb}</nav>
+    <div class="card-x dtcard">
+      <div class="dthead"><h1 class="dth">${esc(ui.head || '')}</h1><div class="dttools noprint">
+        <button class="btn btn-sm btn-outline-secondary" data-act="export" data-m="${m}" title="Excel"><i class="bi bi-file-earmark-excel"></i></button>
+        <button class="btn btn-sm btn-outline-secondary" data-act="print" title="Print"><i class="bi bi-printer"></i></button>
+        ${CFG.can.write === false ? '' : `<button class="btn ${ui.solid ? 'btn-primary' : 'btn-outline-primary'}" data-act="add" data-m="${m}">${ui.solid ? '' : '<i class="bi bi-plus-lg"></i> '}${esc(ui.add || 'Add')}</button>`}</div></div>
+      <div class="dtbar noprint">
+        <label>Show <select id="szs" class="dtsel">${[10, 25, 50, 100, 0].map(n => `<option value="${n}" ${st.size === n ? 'selected' : ''}>${n || 'All'}</option>`).join('')}</select> entries</label>
+        <label>Filter by <select id="filterField" class="form-select form-select-sm" style="width:auto;min-width:150px">
+          <option value="*" ${st.field === '*' ? 'selected' : ''}>All fields</option>
+          ${m === 'drivers' ? `<option value="__address" ${st.field === '__address' ? 'selected' : ''}>Address</option>` : ''}
+          ${M.cols.map(c => `<option value="${esc(c[0])}" ${st.field === c[0] ? 'selected' : ''}>${esc(c[1])}</option>`).join('')}
+        </select></label>
+        <label>Search: <input type="search" id="q" class="dtq" value="${esc(st.q)}" placeholder="${st.field === '__address' ? 'Search driver address' : 'Enter a value'}"></label>
+        <button class="btn btn-sm btn-outline-secondary" id="clearFilters" type="button" ${!st.q && st.field === '*' ? 'disabled' : ''}>Clear filters</button></div>
+      <div id="tbl"></div></div>`;
+  let t;
+  $('#q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { st.q = e.target.value; st.page = 1; drawTable(m); $('#clearFilters').disabled = !st.q && st.field === '*'; }, 200); });
+  $('#filterField').addEventListener('change', e => {
+    st.field = e.target.value;
+    st.page = 1;
+    $('#q').placeholder = st.field === '__address' ? 'Search driver address' : 'Enter a value';
+    $('#clearFilters').disabled = !st.q && st.field === '*';
+    drawTable(m);
+  });
+  $('#szs').addEventListener('change', e => { st.size = Number(e.target.value); st.page = 1; drawTable(m); });
+  $('#clearFilters').addEventListener('click', () => {
+    st.q = '';
+    st.field = '*';
+    st.page = 1;
+    $('#q').value = '';
+    $('#filterField').value = '*';
+    $('#q').placeholder = 'Enter a value';
+    $('#clearFilters').disabled = true;
+    drawTable(m);
+  });
+  drawTable(m);
+}
+/* "Show" icon: read-only card with every column of the row */
+function showRow(m, id) {
+  const M = CFG.mods[m], r = findRow(m, id);
+  if (!r) return;
+  $('#showTitle').textContent = M.title + ' - ' + (r[M.cols[1] ? M.cols[1][0] : M.pk] ?? id);
+  $('#showBody').innerHTML = '<table class="tbl"><tbody>' + M.cols.map(c => `<tr><th style="width:40%">${esc(c[1])}</th><td>${fmt(c[2], r[c[0]])}</td></tr>`).join('') +
+    `<tr><th>Entered by</th><td>${esc(r.entered_name || '')}</td></tr></tbody></table>`;
+  showModal.show();
+}
+
+/* ---------------- add / edit form ---------------- */
+const showModal = new bootstrap.Modal('#showModal'), formModal = new bootstrap.Modal('#formModal'),
+  noteModal = bootstrap.Modal.getOrCreateInstance($('#noteModal')), formEl = $('#formEl');
+const notificationsModalEl = $('#notificationsModal');
+const notificationsModal = notificationsModalEl ? bootstrap.Modal.getOrCreateInstance(notificationsModalEl) : null;
+const messageNotificationBell = $('#messageNotificationBell');
+if (messageNotificationBell) messageNotificationBell.addEventListener('click', openNotifications);
+const activityNotificationBell = $('#activityNotificationBell');
+if (activityNotificationBell) activityNotificationBell.addEventListener('click', openActivityNotifications);
+const formWorkflowNotificationBell = $('#formWorkflowNotificationBell');
+if (formWorkflowNotificationBell) formWorkflowNotificationBell.addEventListener('click', () => {
+  if (CUR !== 'home') go('home');
+  else {
+    const section = $('#dashboardFormNotifications');
+    if (section) section.scrollIntoView({behavior: 'smooth', block: 'center'});
+  }
+});
+const statusMenu = $('#statusPickerMenu');
+let ACTIVE_SP = null;
+
+function closeStatusPicker() {
+  if (!ACTIVE_SP) return;
+  ACTIVE_SP.btn.setAttribute('aria-expanded', 'false');
+  ACTIVE_SP = null;
+  statusMenu.hidden = true;
+  statusMenu.innerHTML = '';
+}
+
+function positionStatusMenu(btn) {
+  const rect = btn.getBoundingClientRect();
+  statusMenu.style.minWidth = Math.max(rect.width, 230) + 'px';
+  statusMenu.style.maxWidth = 'min(340px, calc(100vw - 16px))';
+  statusMenu.hidden = false;
+  const menuH = Math.min(statusMenu.scrollHeight || 260, 330);
+  const spaceBelow = window.innerHeight - rect.bottom - 8;
+  const spaceAbove = rect.top - 8;
+  const openUp = spaceBelow < Math.min(menuH, 240) && spaceAbove > spaceBelow;
+  const top = openUp ? Math.max(8, rect.top - menuH - 4) : Math.min(window.innerHeight - menuH - 8, rect.bottom + 4);
+  const left = Math.max(8, Math.min(rect.left, window.innerWidth - statusMenu.offsetWidth - 8));
+  statusMenu.style.top = top + 'px';
+  statusMenu.style.left = left + 'px';
+}
+
+function renderStatusMenu() {
+  if (!ACTIVE_SP) return;
+  const { selectEl, groups, allowEmpty, emptyLabel, openState } = ACTIVE_SP;
+  const cur = String(selectEl.value || '');
+  const opMain = groups.filter(g => g.group_type === 'Operational' && !g.sub_group);
+  const opOthers = groups.filter(g => g.group_type === 'Operational' && g.sub_group);
+  const garage = groups.filter(g => g.group_type === 'Garage');
+  const rest = groups.filter(g => g.group_type !== 'Operational' && g.group_type !== 'Garage');
+
+  const itemBtn = g => `<button type="button" class="sp-item${String(g.id) === cur ? ' active' : ''}" data-sp-val="${esc(g.id)}">${esc(g.name || g.label)}</button>`;
+  const grpBtn = (key, label, open) => `<button type="button" class="sp-grp-btn" data-sp-toggle="${key}" aria-expanded="${open}"><span>${esc(label)}</span><i class="bi bi-chevron-${open ? 'down' : 'right'}"></i></button>`;
+  const subBtn = (key, label, open) => `<button type="button" class="sp-sub-btn" data-sp-toggle="${key}" aria-expanded="${open}"><span>${esc(label)}</span><i class="bi bi-chevron-${open ? 'down' : 'right'}"></i></button>`;
+
+  let html = '';
+  if (allowEmpty) {
+    html += `<button type="button" class="sp-item sp-clear${cur === '' ? ' active' : ''}" data-sp-val="">${esc(emptyLabel)}</button>`;
+  }
+  if (opMain.length || opOthers.length) {
+    html += grpBtn('op', 'Operation', openState.op);
+    html += `<div class="sp-list${openState.op ? ' open' : ''}">`;
+    html += opMain.map(itemBtn).join('');
+    if (opOthers.length) {
+      html += subBtn('others', 'Others', openState.others);
+      html += `<div class="sp-sub-list${openState.others ? ' open' : ''}">${opOthers.map(itemBtn).join('')}</div>`;
+    }
+    html += '</div>';
+  }
+  if (garage.length) {
+    html += grpBtn('garage', 'Garage', openState.garage);
+    html += `<div class="sp-list${openState.garage ? ' open' : ''}">${garage.map(itemBtn).join('')}</div>`;
+  }
+  if (rest.length) html += rest.map(itemBtn).join('');
+  statusMenu.innerHTML = html;
+  positionStatusMenu(ACTIVE_SP.btn);
+}
+
+function mountStatusPicker(selectEl, groups, opts = {}) {
+  const allowEmpty = opts.allowEmpty !== false;
+  const emptyLabel = opts.emptyLabel || 'Select one';
+  const sizeClass = opts.size === 'sm' ? 'form-select form-select-sm' : 'form-select';
+  const wrap = document.createElement('div');
+  wrap.className = 'sp-wrap';
+  selectEl.parentNode.insertBefore(wrap, selectEl);
+  selectEl.classList.add('sp-native');
+  selectEl.tabIndex = -1;
+  wrap.appendChild(selectEl);
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = `${sizeClass} sp-btn`;
+  btn.setAttribute('aria-haspopup', 'listbox');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.innerHTML = '<span class="sp-txt"></span><i class="bi bi-chevron-down sp-chev"></i>';
+  wrap.appendChild(btn);
+
+  const syncLabel = () => {
+    const val = String(selectEl.value || '');
+    const found = groups.find(g => String(g.id) === val);
+    btn.querySelector('.sp-txt').textContent = found ? (found.name || found.label) : emptyLabel;
+    btn.classList.toggle('is-empty', !found);
+  };
+  selectEl.addEventListener('change', syncLabel);
+  selectEl.addEventListener('invalid', () => btn.focus());
+  syncLabel();
+
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    if (ACTIVE_SP && ACTIVE_SP.selectEl === selectEl) {
+      closeStatusPicker();
+      return;
+    }
+    closeStatusPicker();
+    const val = String(selectEl.value || '');
+    const selected = groups.find(g => String(g.id) === val);
+    const openState = {
+      op: Boolean(selected && selected.group_type === 'Operational'),
+      others: Boolean(selected && selected.group_type === 'Operational' && selected.sub_group),
+      garage: Boolean(selected && selected.group_type === 'Garage')
+    };
+    ACTIVE_SP = { selectEl, btn, groups, allowEmpty, emptyLabel, openState };
+    btn.setAttribute('aria-expanded', 'true');
+    renderStatusMenu();
+  });
+}
+
+statusMenu.addEventListener('click', e => {
+  if (!ACTIVE_SP) return;
+  const toggleBtn = e.target.closest('[data-sp-toggle]');
+  if (toggleBtn) {
+    e.stopPropagation();
+    const key = toggleBtn.dataset.spToggle;
+    ACTIVE_SP.openState[key] = !ACTIVE_SP.openState[key];
+    renderStatusMenu();
+    return;
+  }
+  const itemBtn = e.target.closest('[data-sp-val]');
+  if (itemBtn) {
+    const sel = ACTIVE_SP.selectEl;
+    sel.value = itemBtn.dataset.spVal;
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    closeStatusPicker();
+  }
+});
+document.addEventListener('click', e => {
+  if (ACTIVE_SP && !statusMenu.contains(e.target) && !ACTIVE_SP.btn.contains(e.target)) closeStatusPicker();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && ACTIVE_SP) closeStatusPicker();
+});
+window.addEventListener('scroll', e => {
+  if (ACTIVE_SP && e.target !== statusMenu && !statusMenu.contains(e.target)) closeStatusPicker();
+}, true);
+window.addEventListener('resize', () => { if (ACTIVE_SP) closeStatusPicker(); });
+$('#formModal').addEventListener('hidden.bs.modal', closeStatusPicker);
+
+function fillSel(sel, src, cur) {
+  const list = (OPT[src] || []).filter(o => o.a || String(o.id) === String(cur ?? ''));
+  sel.innerHTML = '<option value="">Select one</option>' + list.map(o => `<option value="${esc(o.id)}">${esc(o.label)}</option>`).join('');
+  if (cur !== null && cur !== undefined && cur !== '') sel.value = String(cur);
+}
+async function openForm(m, row) {
+  if (CFG.can.write === false) return toast('Read-only account cannot add or edit records.', true);
+  await loadOpt(true);
+  closeStatusPicker();
+  const M = CFG.mods[m];
+  F = {m, id: row ? row[M.pk] : null};
+  $('#formTitle').textContent = (row ? 'Edit ' : 'Add ') + M.one;
+  const body = $('#formBody'); body.innerHTML = '';
+  body.appendChild($(`template[data-form="${m}"]`).content.cloneNode(true));
+  $$('[data-field]', body).forEach(el => {
+    const f = el.dataset.field, v = row ? row[M.fields[f]] : null, src = (M.sel || {})[f];
+    if (src) {
+      fillSel(el, src, v);
+      if (src === 'statusgroups') {
+        const list = (OPT.statusgroups || []).filter(o => o.a || String(o.id) === String(v ?? ''));
+        mountStatusPicker(el, list, { allowEmpty: true, emptyLabel: 'Select one' });
+      }
+    } else if (v !== null && v !== undefined) el.value = v;
+    if ((m === 'drivers' && f === 'name') || (m === 'osperformance' && f === 'driver')) bindPersonNameInput(el);
+    if (f === 'mobile') bindMobileInput(el);
+  });
+  if (m === 'statusgroups') {
+    const groupEl = $('[data-field="group"]', body), subEl = $('[data-field="subgroup"]', body);
+    if (groupEl && subEl) {
+      const syncSub = () => {
+        const isOp = groupEl.value === 'Operational';
+        subEl.disabled = !isOp;
+        if (!isOp) subEl.value = '';
+      };
+      groupEl.addEventListener('change', syncSub);
+      syncSub();
+    }
+  }
+  if (!row && m === 'statuses') $('[data-field="date"]', body).value = CFG.today;
+  $('#formTools').hidden = !(m === 'performance' || m === 'osperformance');
+  formModal.show();
+}
+formEl.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!formEl.reportValidity()) return;
+  const data = {}, btn = $('button[type=submit]', formEl);
+  $$('[data-field]', formEl).forEach(el => data[el.dataset.field] = el.value);
+  btn.disabled = true;
+  try {
+    await api('save', {method: 'POST', body: {m: F.m, id: F.id, data}});
+    formModal.hide(); toast('Saved.'); await refresh();
+  } catch (err) {
+    toast(err.message, true);
+    if (F.m === 'drivers' && /already exists/i.test(err.message)) alert(err.message);
+  }
+  btn.disabled = false;
+});
+formEl.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a="calcd"],[data-a="calck"]');
+  if (!b) return;
+  const fld = n => $(`[data-field="${n}"]`, formEl);
+  try {
+    if (b.dataset.a === 'calcd') {
+      if (!fld('from').value || !fld('to').value) return toast('Select the origin and destination place first.', true);
+      const km = (await api('distance', {params: {from: fld('from').value, to: fld('to').value}})).km;
+      if (km === null) return toast('No distance is registered between these two places.', true);
+      fld('dwc').value = km;
+      fld('dwoc').value = (F.m === 'performance' && fld('load') && fld('load').value === 'Return load') ? 0 : km;
+      toast('Distance filled: ' + nf(km) + ' KM.');
+    } else {
+      const t = parseFloat(fld('tons').value), d = parseFloat(fld('dwc').value);
+      if (isNaN(t) || isNaN(d)) return toast('Enter cargo volume and distance with cargo first.', true);
+      fld('tonkm').value = Math.round(t * d * 100) / 100;
+    }
+  } catch (err) { toast(err.message, true); }
+});
+
+/* ---------------- daily status registration ---------------- */
+async function vDaily(date) {
+  closeStatusPicker();
+  date = date || ST.dailyDate || CFG.today; ST.dailyDate = date;
+  D = await api('daily_get', {params: {date}});
+  const opts = cur => '<option value="">&ndash;</option>' + D.groups.map(g => `<option value="${g.id}" ${String(cur) === String(g.id) ? 'selected' : ''}>${esc(g.name)}</option>`).join('');
+  const truckTypes = [...new Set(D.rows.map(r => String(r.model_name || '').trim()))]
+    .sort((a, b) => a.localeCompare(b, undefined, {sensitivity: 'base'}));
+  const typeOptions = truckTypes.map((type, i) => `<option value="${i + 1}">${esc(type || 'No model assigned')}</option>`).join('');
+  const canWrite = CFG.can.write !== false;
+  const statusName = id => (D.groups.find(g => String(g.id) === String(id)) || {}).name || '–';
+  view.innerHTML = `<div class="ph"><h1>Daily status registration</h1></div>
+  <div class="card-x mb-3"><div class="flt">
+    <div><label class="form-label small mb-0" for="dDate">Date</label><input type="date" id="dDate" class="form-control form-control-sm" value="${esc(date)}" max="${esc(CFG.today)}"></div>
+    ${canWrite ? `<div><label class="form-label small mb-0" for="dAll">Set all trucks to</label><select id="dAll" class="form-select form-select-sm">${opts('')}</select></div>
+    <button class="btn btn-sm btn-outline-secondary" data-act="dapply">Apply to all</button>
+    <button class="btn btn-sm btn-primary ms-auto" data-act="dsave"><i class="bi bi-save"></i> Save changes</button>` : ''}</div></div>
+  ${D.rows.length ? `<div class="card-x mb-3"><div class="row g-2 align-items-end">
+    <div class="col-md-4"><label class="form-label small mb-1" for="dType">Filter by truck type</label><select id="dType" class="form-select form-select-sm"><option value="">All types</option>${typeOptions}</select></div>
+    <div class="col-md-5"><label class="form-label small mb-1" for="dSearch">Search trucks</label><input type="search" id="dSearch" class="form-control form-control-sm" placeholder="Search plate number or type"></div>
+    <div class="col-md-3"><button class="btn btn-sm btn-outline-secondary" id="dClear" type="button">Clear filters</button></div>
+  </div></div>` : ''}
+  <div class="card-x p-0">${D.rows.length ? `<div class="tw"><table class="tbl"><thead><tr><th>#</th><th>Plate number</th><th>Model</th><th>Saved</th><th>Status for this date</th></tr></thead><tbody id="dailyRows">
+    ${D.rows.map((r, i) => `<tr data-model="${esc(String(r.model_name || '').trim())}" data-plate="${esc(r.plate_number)}"><td>${i + 1}</td><td>${esc(r.plate_number)}</td><td>${esc(r.model_name || '')}</td>
+      <td>${r.status_group_id ? '<span class="stb st-approved">Saved</span>' : '<span class="text-muted">not registered</span>'}</td>
+      <td>${canWrite ? `<select class="form-select form-select-sm dsel" data-t="${r.truck_id}" data-o="${r.status_group_id || ''}">${opts(r.status_group_id)}</select>` : esc(statusName(r.status_group_id))}</td></tr>`).join('')}
+    <tr id="dNoResults" hidden><td colspan="5" class="text-center text-muted py-3">No trucks match these filters.</td></tr>
+    </tbody></table></div>` : '<div class="empty">No trucks yet.</div>'}</div>`;
+  if (canWrite) {
+    mountStatusPicker($('#dAll'), D.groups, { allowEmpty: true, emptyLabel: '–', size: 'sm' });
+    $$('.dsel').forEach(sel => mountStatusPicker(sel, D.groups, { allowEmpty: true, emptyLabel: '–', size: 'sm' }));
+  }
+  $('#dDate').addEventListener('change', e => e.target.value && vDaily(e.target.value).catch(x => toast(x.message, true)));
+  if (D.rows.length) {
+    const filterTrucks = () => {
+      const selectedType = $('#dType').value;
+      const type = selectedType ? truckTypes[Number(selectedType) - 1] : null;
+      const query = $('#dSearch').value.trim().toLowerCase();
+      let visible = 0;
+      $$('#dailyRows tr[data-model]').forEach(row => {
+        const model = row.dataset.model;
+        const matches = (!type || model === type) &&
+          (!query || row.dataset.plate.toLowerCase().includes(query) || model.toLowerCase().includes(query));
+        row.hidden = !matches;
+        if (matches) visible++;
+      });
+      $('#dNoResults').hidden = visible > 0;
+    };
+    $('#dType').addEventListener('change', filterTrucks);
+    $('#dSearch').addEventListener('input', filterTrucks);
+    $('#dClear').addEventListener('click', () => {
+      $('#dType').value = '';
+      $('#dSearch').value = '';
+      filterTrucks();
+    });
+  }
+}
+
+/* ---------------- reports ---------------- */
+let DASHBOARD_REPORT_RANGE = null;
+const REPS = {
+  driver: {t: 'Performance By A Driver', f: ['driver', 'dates']},
+  drivers: {t: 'Performance Of All Drivers', f: ['dates']},
+  truck: {t: 'Performance By Truck', f: ['truck', 'dates'], manual: 1},
+  trucks: {t: 'Performance Of All Trucks', f: ['dates']},
+  operation: {t: 'Performance By Operations', f: ['op', 'dates']},
+  statusdate: {t: 'Status by date', f: ['date']},
+  statusall: {t: 'Status of all', f: ['dates']},
+  statusbygroup: {t: 'Status by group', f: ['dates']},
+  model: {t: 'Performance By Model', f: ['dates']},
+  datediff: {t: 'Performances By Dispach and Retun Date', f: ['dates']},
+  details: {t: 'Performance Details', f: ['driver', 'truck', 'dates']},
+  outsource: {t: 'Performance By Outsource', f: ['os', 'dates']},
+  freetrucks: {t: 'All Free Trucks', f: []},
+  freedrivers: {t: 'All Free Drivers', f: []},
+  all: {t: 'All information (Excel)', f: [], manual: 1}
+};
+function secHTML(s) {
+  if (!s.rows.length) return `<div class="card-x mb-3"><h2 class="h6">${esc(s.title)}</h2><p class="text-muted mb-0">No data for this selection.</p></div>`;
+  const th = s.cols.map(c => `<th class="${isNum(c[2]) ? 'num' : ''}">${esc(c[1])}</th>`).join('');
+  const tr = s.rows.map(r => '<tr>' + s.cols.map(c => `<td class="${isNum(c[2]) ? 'num' : ''}">${fmt(c[2], r[c[0]])}</td>`).join('') + '</tr>').join('');
+  const tf = s.totals ? '<tfoot><tr>' + s.cols.map(c => `<td class="${isNum(c[2]) ? 'num' : ''}">${s.totals[c[0]] === undefined || s.totals[c[0]] === null ? '' : fmt(c[2], s.totals[c[0]])}</td>`).join('') + '</tr></tfoot>' : '';
+  return `<div class="card-x p-0 mb-3"><h2 class="h6 p-3 pb-2 mb-0">${esc(s.title)} <span class="text-muted fw-normal">(${esc(s.countLabel ?? s.rows.length)})</span></h2><div class="tw"><table class="tbl"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody>${tf}</table></div></div>`;
+}
+async function vReport(r) {
+  const R = REPS[r]; await loadOpt(true);
+  const first = CFG.today.slice(0, 8) + '01';
+  const sel = (id, label, list, ph) => `<div><label class="form-label small mb-0" for="${id}">${label}</label><select id="${id}" class="form-select form-select-sm"><option value="">${ph}</option>${list.filter(o => o.a).map(o => `<option value="${esc(o.id)}">${esc(o.label)}</option>`).join('')}</select></div>`;
+  const dt = (id, label, v) => `<div><label class="form-label small mb-0" for="${id}">${label}</label><input type="date" id="${id}" class="form-control form-control-sm" value="${esc(v)}"></div>`;
+  const fl = {
+    dates: () => dt('rf_from', 'From', ['statusall', 'statusbygroup'].includes(r) ? first : (DASHBOARD_REPORT_RANGE ? DASHBOARD_REPORT_RANGE.from : '')) +
+      dt('rf_to', 'To', ['statusall', 'statusbygroup'].includes(r) ? CFG.today : (DASHBOARD_REPORT_RANGE ? DASHBOARD_REPORT_RANGE.to : '')),
+    date: () => dt('rf_date', 'Date', CFG.today),
+    driver: () => sel('rf_driver', 'Driver', OPT.drivers, 'All drivers'),
+    truck: () => sel('rf_truck', 'Truck', OPT.trucks, r === 'truck' ? 'Select a truck' : 'All trucks'),
+    op: () => sel('rf_op', 'Operation', OPT.operations, 'All operations'),
+    os: () => sel('rf_os', 'Outsource customer', OPT.outsource, 'All outsource customers')
+  };
+  view.innerHTML = `<div class="ph"><h1>${esc(R.t)}</h1></div>
+  <div class="card-x mb-3 noprint"><div class="flt">${R.f.map(f => fl[f]()).join('')}
+    <button class="btn btn-sm btn-primary" data-act="rrun">${r === 'all' ? '<i class="bi bi-download"></i> Download Excel' : '<i class="bi bi-search"></i> Show report'}</button>
+    ${r === 'all' ? '' : '<button class="btn btn-sm btn-outline-secondary" data-act="rexport"><i class="bi bi-file-earmark-excel"></i> Excel</button><button class="btn btn-sm btn-outline-secondary" data-act="print"><i class="bi bi-printer"></i></button>'}</div></div>
+  <div id="rOut">${r === 'all' ? '<div class="card-x text-muted">One Excel file with a sheet for every list: trucks, drivers, operations, places, distances, performance, status and more.</div>' : ''}</div>`;
+  LAST = null;
+  DASHBOARD_REPORT_RANGE = null;
+  if (!R.manual) await runReport();
+}
+async function runReport() {
+  const r = CUR.slice(2), out = $('#rOut');
+  if (r === 'all') {
+    const d = await api('export_all');
+    exportSections('TIMS_all_information_' + CFG.today, d.sections);
+    out.innerHTML = '<div class="card-x"><strong>Excel file created.</strong><ul class="mb-0 mt-2">' + d.sections.map(s => `<li>${esc(s.title)}: ${s.rows.length} rows</li>`).join('') + '</ul></div>';
+    return;
+  }
+  const params = {r};
+  ['from', 'to', 'date', 'driver', 'truck', 'op', 'os'].forEach(k => { const el = $('#rf_' + k); if (el && el.value) params[k] = el.value; });
+  const d = await api('report', {params});
+  LAST = {r, sections: d.sections};
+  out.innerHTML = d.msg ? `<div class="alert alert-warning">${esc(d.msg)}</div>` : d.sections.map(secHTML).join('');
+}
+
+/* ---------------- one click handler for all buttons inside the workspace ---------------- */
+view.addEventListener('click', async e => {
+  const dashboardReport = e.target.closest('[data-dashboard-report]');
+  if (dashboardReport) {
+    e.preventDefault();
+    const today = CFG.today;
+    DASHBOARD_REPORT_RANGE = {from: today.slice(0, 7) + '-01', to: today};
+    location.hash = dashboardReport.getAttribute('href');
+    return;
+  }
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  const a = b.dataset.act, m = b.dataset.m, id = b.dataset.id;
+  const post = (act, body) => api(act, {method: 'POST', body});
+  try {
+    switch (a) {
+      case 'add':
+        if (m === 'statuses') go('daily');
+        else await openForm(m);
+        break;
+      case 'edit': await openForm(m, findRow(m, id)); break;
+      case 'del':
+        if (confirm('Send this record to Deleted files for System Admin approval? The admin can reject the request and restore it.')) {
+          await post('delete', {m, id});
+          toast('Deletion request sent to the System Admin. The record is waiting in Deleted files.');
+          await refresh();
+        }
+        break;
+      case 'detach':
+        if (confirm('Detach this driver from the truck? The truck and driver become free.')) { await post('detach', {id}); toast('Detached.'); await refresh(); }
+        break;
+      case 'page': ST[m].page = Number(b.dataset.p); drawTable(m); break;
+      case 'sort': {
+        const s = ST[m], i = Number(b.dataset.i);
+        if (s.sort === i) s.dir = -s.dir; else { s.sort = i; s.dir = 1; }
+        drawTable(m); break;
+      }
+      case 'show': showRow(m, id); break;
+      case 'note': {
+        const row = findRow(m, id);
+        if (!row) {
+          toast('Record not found. Refresh the list and try again.', true);
+          break;
+        }
+        const detail = await api('edit_history', {params: {m, id}});
+        const value = v => v === null || v === undefined || v === ''
+          ? '<span class="text-muted">Not set</span>' : esc(v);
+        const fieldHistory = new Map();
+        detail.history.forEach(entry => entry.changes.forEach(change => {
+          if (!fieldHistory.has(change.field)) {
+            fieldHistory.set(change.field, {first: change.old, edits: []});
+          }
+          fieldHistory.get(change.field).edits.push({
+            value: change.new,
+            editor: entry.edited_name || 'Unknown user',
+            at: entry.edited_at
+          });
+        }));
+        const history = fieldHistory.size ? `<div class="table-responsive"><table class="tbl">
+          <thead><tr><th>Field</th><th>First entered data</th><th>Change history</th></tr></thead>
+          <tbody>${Array.from(fieldHistory, ([field, changes]) => `<tr>
+            <td>${esc(field)}</td><td>${value(changes.first)}</td>
+            <td><div>${value(changes.first)}${changes.edits.map(edit => ` <span class="text-muted">&rarr;</span> ${value(edit.value)}`).join('')}</div>
+              ${changes.edits.map(edit => `<div class="small text-muted">Edited by <strong>${esc(edit.editor)}</strong> &middot; ${esc(edit.at)}</div>`).join('')}
+            </td>
+          </tr>`).join('')}</tbody></table></div>` : '';
+        const missingHistory = detail.is_edited && !detail.history.length
+          ? `<div class="alert alert-info mb-3">This record was edited before value history was enabled. The editor is known, but the original values were not saved and cannot be displayed.</div>
+             <div class="small text-muted mb-3">Last edited by <strong>${esc(detail.edited_name || 'Unknown user')}</strong></div>` : '';
+        const comment = detail.approval_note
+          ? `<section class="mb-3"><h3 class="h6">Reviewer comment / suggestion</h3><div class="border rounded-3 p-3" style="white-space:pre-wrap">${esc(detail.approval_note)}</div></section>` : '';
+        $('#noteModalBody').innerHTML = missingHistory + comment + history;
+        noteModal.show();
+        break;
+      }
+      case 'export': {
+        const M = CFG.mods[m];
+        exportSections('TIMS_' + M.title.replace(/\W+/g, '_'), [{title: M.title, cols: M.cols, rows: filtered(m), totals: null}]);
+        break;
+      }
+      case 'print': window.print(); break;
+      case 'rrun': await runReport(); break;
+      case 'rexport':
+        if (!LAST) toast('Show the report first.', true);
+        else exportSections('TIMS_' + REPS[LAST.r].t.replace(/\W+/g, '_'), LAST.sections);
+        break;
+      case 'dapply': { const v = $('#dAll').value; if (v) $$('.dsel').forEach(s => { s.value = v; s.dispatchEvent(new Event('change')); }); break; }
+      case 'dsave': {
+        const items = $$('.dsel').filter(s => s.value && s.value !== s.dataset.o).map(s => ({truck_id: s.dataset.t, status_group_id: s.value}));
+        if (!items.length) { toast('No changes to save.', true); break; }
+        const d = await post('daily_save', {date: ST.dailyDate, items});
+        toast(d.n + ' truck status saved.'); await vDaily(ST.dailyDate);
+        break;
+      }
+    }
+  } catch (err) { toast(err.message, true); }
+});
+
+/* ---------------- start ---------------- */
+(async () => {
+  try {
+    CFG = await api('boot');
+    let prefs = {};
+    try {
+      const saved = JSON.parse(localStorage.getItem(profilePrefsKey()) || '{}');
+      if (saved && typeof saved === 'object') prefs = saved;
+    } catch (e) {}
+    applyProfilePreferences(prefs);
+    $('#removeProfilePhoto').disabled = !hasProfilePhoto;
+    await refreshMessageCount();
+    await refreshActivityNotificationCount();
+    if (innerWidth < 992) document.body.classList.remove('sb-show');
+    await render();
+    if (CFG.user.role_code === 'director') setInterval(() => refreshMessageCount(true), 20000);
+    if (CFG.user.role_code === 'director') {
+      if (CUR !== 'home') await refreshDashboardFormNotifications();
+      setInterval(() => refreshDashboardFormNotifications(true), 20000);
+    }
+    setInterval(() => refreshActivityNotificationCount(true), 20000);
+  } catch (e) {
+    view.innerHTML = `<div class="alert alert-danger">${esc(e.message)}</div>`;
+  }
+})();
+})();
+</script>
+</body>
+</html>

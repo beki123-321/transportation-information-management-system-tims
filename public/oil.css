@@ -1,0 +1,324 @@
+:root {
+  color-scheme: light;
+  --paper-ink: #111;
+  --pen-ink: #153aa8;
+  --paper-line: #111;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0 0 2rem;
+  background: #e8e8e8;
+  color: var(--paper-ink);
+  font-family: "Noto Sans Ethiopic", "Times New Roman", serif;
+  font-size: 14px;
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 0.65rem 0;
+  background: #fff;
+  border-bottom: 1px solid #d5d5d5;
+  box-shadow: 0 2px 8px #00000012;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+}
+
+.toolbar .container-xl { gap: 0.65rem !important; }
+.toolbar strong { color: #23344c; font-size: 0.95rem; }
+.toolbar .form-check-label { font-size: 0.8rem; }
+.saved-forms { width: auto; max-width: 190px; }
+.save-status { color: #526273; font: 0.76rem/1.3 "IBM Plex Sans", system-ui, sans-serif; }
+.save-status.error { color: #b42318; }
+.save-status.saved { color: #167447; }
+.hint {
+  margin-top: 0.65rem;
+  margin-bottom: 0.65rem;
+  color: #555;
+  font: 0.8rem/1.4 "IBM Plex Sans", system-ui, sans-serif;
+}
+
+.paper {
+  width: min(1100px, calc(100% - 24px));
+  min-height: 780px;
+  margin: 0 auto;
+  padding: 16px 22px 22px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 3px 18px #00000020;
+}
+
+.letterhead {
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 0 12%;
+  text-align: center;
+}
+
+.emblem {
+  display: block;
+  width: 76px;
+  height: 76px;
+  flex: none;
+  object-fit: contain;
+}
+.gov { min-width: 0; }
+.gov-am {
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-size: 16px !important;
+  font-weight: 700;
+}
+.gov-en {
+  margin-top: 1px;
+  font-family: "IBM Plex Sans", Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rule {
+  height: 0;
+  margin: 4px 0 10px;
+  border: 0;
+  border-top: 2px solid var(--paper-line);
+  opacity: 1;
+}
+
+.meta {
+  display: flex;
+  min-height: 94px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 4.5%;
+}
+
+.meta-left { display: grid; gap: 4px; padding-top: 2px; }
+.meta-right { display: grid; gap: 3px; min-width: 250px; padding-top: 52px; }
+.inl { display: flex; align-items: baseline; gap: 5px; font-weight: 600; }
+.wide { width: min(440px, 52vw); }
+.underline { border-bottom: 1px solid var(--paper-line) !important; }
+.line {
+  min-width: 125px;
+  max-width: 210px;
+  flex: 1;
+  border-bottom: 1px solid var(--paper-line) !important;
+}
+
+.plain, .line, .grid input, .ruled {
+  min-height: 25px;
+  padding: 1px 3px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--pen-ink);
+  font-family: "Noto Sans Ethiopic", "Segoe UI", sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.plain:focus, .line:focus, .grid input:focus, .ruled:focus {
+  border-color: #4769be;
+  background: #f8faff;
+  box-shadow: 0 0 0 1px #4769be22;
+}
+
+.subject {
+  margin: 0 0 14px !important;
+  text-align: center;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+}
+
+.subject input {
+  width: min(650px, 90%);
+  min-height: 28px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.gridwrap {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border: 2px solid var(--paper-line);
+}
+
+.grid th, .grid td {
+  height: 34px;
+  padding: 1px 2px;
+  border: 1.5px solid var(--paper-line);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.grid th {
+  height: 45px;
+  font-size: clamp(9px, 1vw, 12px);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.grid th [contenteditable="true"] { outline: none; }
+.grid td { height: 31px; }
+.grid td input {
+  width: 100%;
+  min-height: 27px;
+  padding: 0;
+  text-align: center;
+  font-size: clamp(12px, 1.35vw, 17px);
+  font-style: italic;
+}
+
+.en-helper {
+  display: block;
+  color: #666;
+  font: 9px/1.1 "IBM Plex Sans", sans-serif;
+}
+.hide-english .en-helper { display: none; }
+
+.strikeline {
+  position: absolute;
+  z-index: 1;
+  top: 58%;
+  left: 10%;
+  width: 79%;
+  border-top: 2px solid var(--pen-ink);
+  transform: rotate(-20deg);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.block { margin-top: 17px; }
+.blk-label {
+  display: inline-block;
+  margin-right: 5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ruled {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0 4px;
+  resize: vertical;
+  border: 0;
+  color: var(--pen-ink);
+  font-size: 16px;
+  line-height: 34px;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 32px, #333 33px, transparent 34px);
+}
+
+.signs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+  gap: 5%;
+  margin: 12px 3% 3px;
+}
+
+.sign-item {
+  display: flex;
+  align-items: end;
+  gap: 7px;
+  min-width: 0;
+}
+
+.sign-label {
+  flex: none;
+  max-width: 48%;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.signer-field { min-width: 0; width: 100%; }
+.signer-status { display: block; color: #687b71; font: 11px/1.3 "IBM Plex Sans", sans-serif; }
+.signer-status.signed { color: #397354; font-weight: 600; }
+.sign-name {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  border-bottom: 1px solid var(--paper-line) !important;
+  text-align: center;
+  font-size: 20px;
+  font-style: italic;
+}
+
+.noprint { }
+
+@media (max-width: 720px) {
+  .toolbar .container-xl { align-items: flex-start !important; }
+  .toolbar .me-auto { width: 100%; }
+  .paper { width: 100%; min-height: 0; padding: 12px 10px 20px; }
+  .letterhead { gap: 8px; padding: 0 2%; }
+  .emblem { width: 52px; height: 52px; }
+  .gov-am { font-size: 12px !important; }
+  .gov-en { font-size: 10px; white-space: normal; }
+  .meta { padding: 0; min-height: 83px; gap: 5px; }
+  .meta-right { min-width: 150px; padding-top: 45px; }
+  .wide { width: 42vw; }
+  .line { min-width: 72px; }
+  .grid { min-width: 780px; }
+  .grid th { font-size: 10px; }
+  .grid td input { font-size: 13px; }
+  .signs { gap: 2%; margin-right: 0; margin-left: 0; }
+  .sign-label { font-size: 10px; }
+}
+
+@page { size: A4 landscape; margin: 7mm; }
+
+@media print {
+  html, body { width: 100%; margin: 0; padding: 0; background: #fff; }
+  body { font-size: 11px; }
+  .noprint, .toolbar, .hint, #todayEt { display: none !important; }
+  .paper {
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    box-shadow: none;
+  }
+  .letterhead { min-height: 54px; }
+  .meta { min-height: 78px; }
+  .meta-right { padding-top: 43px; }
+  .subject { margin-bottom: 9px !important; }
+  .gridwrap { overflow: visible; }
+  .grid { min-width: 0; }
+  .grid th, .grid td { border-color: #000 !important; }
+  .grid th { height: 39px; }
+  .grid td { height: 28px; }
+  .en-helper { display: none !important; }
+  .plain, .line, .grid input, .ruled {
+    color: #000 !important;
+    -webkit-text-fill-color: #000;
+  }
+  .plain:focus, .line:focus, .grid input:focus, .ruled:focus {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  .block { margin-top: 12px; }
+  .ruled { line-height: 29px; background-size: auto 30px; }
+  .sign-name { height: 34px; }
+}

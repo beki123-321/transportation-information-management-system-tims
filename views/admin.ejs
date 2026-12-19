@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TIMS | <%= roleName %></title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Ethiopic:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--brand:#12408e;--brand2:#2a6fdb;--ink:#1c2733;--mut:#667085;--line:#e4e8ee;--bg:#f3f5f9;--side:#0e2a52;
+      --ok:#16794c;--warn:#b7791f;--bad:#c0392b;--topbar:58px;--sbw:256px}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{font-family:var(--admin-font,'IBM Plex Sans','Noto Sans Ethiopic',system-ui,sans-serif);background:var(--bg);color:var(--ink);font-size:14px}
+    .topbar{position:fixed;inset:0 0 auto 0;height:var(--topbar);background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 16px;z-index:1030}
+    .logo img{height:36px;display:block}
+    .logo-fb{display:inline-grid;place-items:center;height:36px;padding:0 10px;border-radius:8px;background:var(--brand);color:#fff;font-weight:600;letter-spacing:.06em}
+    .sys strong{letter-spacing:.14em;color:var(--brand);font-size:18px}
+    .bell{position:absolute;top:-6px;right:-6px;background:var(--bad);color:#fff;border-radius:10px;font-size:11px;min-width:18px;padding:0 5px;line-height:18px;text-align:center}
+    .sidebar{position:fixed;top:var(--topbar);bottom:0;left:0;width:var(--sbw);background:var(--side);color:#cfd9ea;overflow-y:auto;transition:transform .2s;z-index:1020;padding-bottom:24px}
+    .me{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid rgba(255,255,255,.08)}
+    .me small{display:block;color:#8fa3c4}
+    .avatar{width:40px;height:40px;border-radius:50%;background:var(--brand2);color:#fff;display:grid;place-items:center;font-weight:600;flex:none}
+    .grp{font-size:11px;letter-spacing:.12em;color:#7d92b6;padding:14px 18px 4px;margin:0}
+    .nl{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;text-align:left;padding:9px 18px;font-size:14px}
+    .nl:hover{background:rgba(255,255,255,.07);color:#fff}
+    .nl.active{background:rgba(255,255,255,.13);color:#fff;box-shadow:inset 3px 0 0 #6ea8ff}
+    .nl>i:first-child{width:18px;text-align:center}
+    .cnt{margin-left:auto;background:var(--bad);color:#fff;border-radius:10px;padding:0 7px;font-size:11px;line-height:18px}
+    .main{margin-left:var(--sbw);padding-top:var(--topbar);min-height:100vh;display:flex;flex-direction:column;transition:margin .2s}
+    .content{flex:1;padding:22px 24px;min-width:0}
+    .foot{display:flex;justify-content:space-between;padding:12px 24px;color:var(--mut);font-size:12px;border-top:1px solid var(--line);background:#fff}
+    body.sb-hide .sidebar{transform:translateX(-100%)}body.sb-hide .main{margin-left:0}
+    @media(max-width:991px){.main{margin-left:0}.sidebar{transform:translateX(-100%)}body.sb-show .sidebar{transform:none}.content{padding:16px 12px}}
+    .ph{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+    .ph h1{font-size:20px;font-weight:600;margin:0 auto 0 0}
+    .card-x{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+    .card-x.p-0{padding:0;overflow:hidden}
+    .dashboard-kpi{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;transition:transform .12s,box-shadow .12s}
+    .dashboard-kpi:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(16,24,40,.12)}
+    .dashboard-kpi:focus-visible{outline:3px solid #6ea8ff;outline-offset:2px}
+    .profile-avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--brand2);color:#fff;display:grid;place-items:center;font-weight:600;flex:none}
+    .kpi{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;height:100%}
+    .kpi>i{font-size:26px;color:var(--brand2);background:#eaf1fd;border-radius:10px;width:48px;height:48px;display:grid;place-items:center;flex:none}
+    .kpi.ok>i{color:var(--ok);background:#e3f6ec}.kpi.warn>i{color:var(--warn);background:#fdf3dd}.kpi.bad>i{color:var(--bad);background:#fdeaea}
+    .kl{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}.kv{font-size:22px;font-weight:600;line-height:1.2}.ks{color:var(--mut);font-size:12px}
+    .tw{overflow:auto;max-height:68vh}
+    table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+    .tbl th{position:sticky;top:0;background:#f7f9fc;color:#475467;font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+    .tbl td{padding:9px 12px;border-bottom:1px solid #eef1f5;vertical-align:middle}
+    .tbl tbody tr:hover{background:#fafcff}
+    .tbl .num{text-align:right;white-space:nowrap}
+    .tbl .act{white-space:nowrap;text-align:right}
+    .stb{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:600}
+    .st-approved,.st-restored,.st-on{background:#e3f6ec;color:var(--ok)}
+    .st-waiting,.st-pending{background:#fdf3dd;color:var(--warn)}
+    .st-returned,.st-purged,.st-off{background:#fdeaea;color:var(--bad)}
+    .empty{padding:36px;text-align:center;color:var(--mut)}
+    .flt{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+    .letter{border-left:4px solid var(--warn);background:#fffaf0;padding:12px 16px;border-radius:8px}
+    .kv-t td{padding:3px 10px 3px 0;vertical-align:top;font-size:12.5px}.kv-t td:first-child{color:var(--mut);white-space:nowrap}
+    body.theme-dark{--ink:#e7edf5;--mut:#aab7c8;--line:#354253;--bg:#151b23;color-scheme:dark}
+    body.theme-dark .topbar,body.theme-dark .foot,body.theme-dark .card-x,body.theme-dark .kpi,body.theme-dark .modal-content{background:#202a36;color:var(--ink);border-color:var(--line)}
+    body.theme-dark .tbl th{background:#263342;color:#dce5ef;border-color:var(--line)}
+    body.theme-dark .tbl td{border-color:#303c4b}
+    body.theme-dark .tbl tbody tr:hover{background:#263342}
+    body.theme-dark .form-control,body.theme-dark .form-select{background-color:#18212b;color:var(--ink);border-color:#465466}
+    body.theme-dark .form-control::placeholder{color:#9aa8b8}
+    body.theme-dark .form-text{color:#aab7c8}
+    body.theme-dark .btn-light{background:#344252;color:var(--ink);border-color:#465466}
+    body.theme-dark .btn-close{filter:invert(1) grayscale(100%)}
+    body.theme-dark .letter{background:#332d20}
+    body.theme-dark .dashboard-kpi{color:var(--ink)}
+    body.theme-dark .modal-header,body.theme-dark .modal-footer{border-color:var(--line)}
+    body.theme-dark .bg-white{background-color:#202a36!important}
+    body.theme-dark .text-muted{color:#aab7c8!important}
+    @media print{.topbar,.sidebar,.foot,.noprint{display:none!important}.main{margin:0;padding:0}.content{padding:0}.tw{max-height:none}
+      body.print-activity-log *{visibility:hidden!important}
+      body.print-activity-log #activityLogCard,body.print-activity-log #activityLogCard *{visibility:visible!important}
+      body.print-activity-log #activityLogCard{position:absolute;inset:0 auto auto 0;width:100%;margin:0!important;box-shadow:none!important;border:0!important}
+      body.print-activity-log #activityLogCard .tw{overflow:visible!important;max-height:none!important}
+    }
+  </style>
+  <script>
+    (() => {
+      try {
+        const preferences = JSON.parse(localStorage.getItem('tims.admin.appearance') || '{}');
+        if (preferences.theme === 'dark') document.documentElement.dataset.adminTheme = 'dark';
+        const fonts = {ibm: "'IBM Plex Sans','Noto Sans Ethiopic',system-ui,sans-serif", system: "system-ui,sans-serif", arial: "Arial,sans-serif", georgia: "Georgia,serif"};
+        if (fonts[preferences.font]) document.documentElement.style.setProperty('--admin-font', fonts[preferences.font]);
+      } catch (error) {}
+    })();
+  </script>
+</head>
+<body>
+<script>if(document.documentElement.dataset.adminTheme==='dark')document.body.classList.add('theme-dark');</script>
+
+<header class="topbar">
+  <div class="logo">
+    <img src="image/logo.png" alt="Company logo" onerror="this.hidden=true;document.getElementById('logoFb').hidden=false">
+    <span class="logo-fb" id="logoFb" hidden>ERTE</span>
+  </div>
+  <div class="sys"><strong>TIMS</strong></div>
+  <button class="btn btn-light" id="menuBtn" aria-label="Show or hide menu"><i class="bi bi-list"></i></button>
+  <div class="ms-auto d-flex align-items-center gap-2">
+    <a class="btn btn-outline-primary" href="database"><i class="bi bi-database me-1"></i>Database</a>
+    <span class="d-none d-md-inline fw-semibold text-truncate" id="adminTopName"><%= userName %></span>
+    <button class="btn btn-light position-relative" id="adminMessageBell" type="button" aria-label="Replies from Directors"><i class="bi bi-envelope"></i><span class="bell" id="adminMessageCount" hidden>0</span></button>
+    <button class="btn btn-light position-relative" data-go="deleted" aria-label="Deleted files waiting for decision"><i class="bi bi-bell"></i><span class="bell" id="bell" hidden>0</span></button>
+    <a class="btn btn-outline-primary" href="admin?logout=1">Logout <i class="bi bi-box-arrow-right ms-1"></i></a>
+  </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+  <button type="button" class="me w-100 text-start bg-transparent border-0 text-reset" id="adminProfileOpen" aria-label="Open my profile">
+    <img class="avatar" id="adminAvatar" src="<%= profilePhoto || "" %>" alt="Profile photo" <%= profilePhoto ? "" : "hidden" %> onerror="this.hidden=true;document.getElementById('adminInitials').hidden=false">
+    <div class="avatar" id="adminInitials" <%= profilePhoto ? "hidden" : "" %>><%= initials %></div>
+    <div><strong id="adminSidebarName"><%= userName %></strong><small>Role: <%= roleName %></small></div>
+    <i class="bi bi-gear ms-auto" aria-hidden="true"></i>
+  </button>
+  <p class="grp">ADMINISTRATION</p>
+  <nav id="nav" aria-label="Main navigation">
+    <button class="nl" data-go="home"><i class="bi bi-house-door"></i>Home</button>
+    <button class="nl" data-go="users"><i class="bi bi-people"></i>Users &amp; accounts</button>
+    <button class="nl" data-go="messages"><i class="bi bi-envelope-paper"></i>Messages to Director<span class="cnt" id="messagesBadge" hidden></span></button>
+    <button class="nl" data-go="recovery"><i class="bi bi-key"></i>Password recovery<span class="cnt" id="recoveryBadge" hidden></span></button>
+    <button class="nl" data-go="activity"><i class="bi bi-clock-history"></i>User activity</button>
+    <button class="nl" data-go="deleted"><i class="bi bi-trash3"></i>Deleted files<span class="cnt" id="navBadge" hidden></span></button>
+    <button class="nl" data-go="appearance"><i class="bi bi-palette"></i>Appearance</button>
+    <button class="nl" id="profileOpen"><i class="bi bi-person-gear"></i>My profile</button>
+    <button class="nl" id="pwOpen"><i class="bi bi-key"></i>Change my password</button>
+  </nav>
+</aside>
+
+<div class="main">
+  <main class="content" aria-label="Admin workspace">
+    <div id="alertBar"></div>
+    <div id="view" aria-live="polite">
+      <div class="text-center text-muted py-5" role="status"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Loading administrator dashboard&hellip;</div>
+    </div>
+  </main>
+  <footer class="foot"><span>ERTE &copy; 2026</span><span>TIMS</span></footer>
+</div>
+
+<!-- Add / edit user -->
+<div class="modal fade" id="userModal" tabindex="-1" aria-labelledby="userTitle" aria-hidden="true">
+  <div class="modal-dialog"><form class="modal-content" id="userForm">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="userTitle"></h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body row g-3">
+      <div class="col-12"><label class="form-label" for="u_name">Full name *</label><input class="form-control" id="u_name" maxlength="150" required></div>
+      <div class="col-md-6"><label class="form-label" for="u_user">Username *</label><input class="form-control" id="u_user" maxlength="80" autocomplete="off" required></div>
+      <div class="col-md-6"><label class="form-label" for="u_gender">Gender *</label><select class="form-select" id="u_gender" required><option value="">Select one</option><option>Male</option><option>Female</option></select></div>
+      <div class="col-12"><label class="form-label" for="u_role">Role *</label><select class="form-select" id="u_role" required></select></div>
+      <div class="col-12" id="u_passWrap"><label class="form-label" for="u_pass">Password</label>
+        <input class="form-control" id="u_pass" type="text" maxlength="72" autocomplete="off" placeholder="Leave empty to create a random temporary password">
+        <div class="form-text">At least 8 characters. The user can change it later in Profile &amp; settings.</div></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Save</button></div>
+  </form></div>
+</div>
+
+<!-- Temporary password shown once -->
+<div class="modal fade" id="credModal" tabindex="-1" aria-labelledby="credTitle" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="credTitle">Account details</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body">
+      <p class="mb-2" id="credInfo"></p>
+      <label class="form-label" for="credUser">Username</label><input class="form-control mb-2" id="credUser" readonly>
+      <label class="form-label" for="credPass">Password</label>
+      <div class="input-group"><input class="form-control" id="credPass" readonly><button type="button" class="btn btn-outline-primary" id="credCopy"><i class="bi bi-clipboard"></i> Copy</button></div>
+      <div class="alert alert-warning mt-3 mb-0 small">This password is shown only once. Give it to the user and ask them to change it after the first login.</div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-primary" data-bs-dismiss="modal">Done</button></div>
+  </div></div>
+</div>
+
+<!-- Admin own password -->
+<div class="modal fade" id="pwModal" tabindex="-1" aria-labelledby="pwTitle" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="pwTitle">Change my password</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body row g-3">
+      <div class="col-12"><label class="form-label" for="pwCur">Current password</label><input class="form-control" id="pwCur" type="password" autocomplete="current-password"></div>
+      <div class="col-md-6"><label class="form-label" for="pwNew">New password (8-72 characters)</label><input class="form-control" id="pwNew" type="password" autocomplete="new-password"></div>
+      <div class="col-md-6"><label class="form-label" for="pwConf">Confirm new password</label><input class="form-control" id="pwConf" type="password" autocomplete="new-password"></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-primary" id="pwSave">Change password</button></div>
+  </div></div>
+</div>
+
+<div class="modal fade" id="adminProfileModal" tabindex="-1" aria-labelledby="adminProfileTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="adminProfileTitle">My profile</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body">
+      <section class="mb-4" aria-labelledby="adminProfileFieldsTitle">
+        <h3 class="h6" id="adminProfileFieldsTitle">Account information</h3>
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label" for="adminProfileName">Full name</label><input class="form-control" id="adminProfileName" maxlength="150" value="<%= userName %>" required></div>
+          <div class="col-md-6"><label class="form-label" for="adminProfileUsername">Username</label><input class="form-control" id="adminProfileUsername" maxlength="80" value="<%= U.username %>" autocomplete="username" required></div>
+          <div class="col-md-6"><label class="form-label" for="adminProfileGender">Gender</label><select class="form-select" id="adminProfileGender"><option value="">Not specified</option><option value="Male" <%= U.gender === "Male" ? "selected" : "" %>>Male</option><option value="Female" <%= U.gender === "Female" ? "selected" : "" %>>Female</option></select></div>
+          <div class="col-md-6"><label class="form-label" for="adminProfilePhone">Phone number</label><input class="form-control" id="adminProfilePhone" type="tel" maxlength="10" inputmode="numeric" value="<%= profilePhone %>" autocomplete="tel" placeholder="09XXXXXXXX"></div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm mt-3" id="adminProfileSave"><i class="bi bi-person-check"></i> Save profile</button>
+      </section>
+      <hr>
+      <section aria-labelledby="adminPhotoTitle">
+        <h3 class="h6" id="adminPhotoTitle">Profile picture</h3>
+        <div class="d-flex align-items-center gap-3">
+          <img class="profile-avatar" id="adminPhotoPreview" src="<%= profilePhoto || "" %>" alt="Profile picture preview" <%= profilePhoto ? "" : "hidden" %> onerror="this.hidden=true;document.getElementById('adminPhotoInitials').hidden=false">
+          <div class="profile-avatar" id="adminPhotoInitials" <%= profilePhoto ? "hidden" : "" %>><%= initials %></div>
+          <div class="flex-grow-1"><label class="form-label" for="adminPhotoInput">Choose JPG, PNG, or WebP (up to 2 MB)</label><input class="form-control" id="adminPhotoInput" type="file" accept="image/jpeg,image/png,image/webp"></div>
+        </div>
+        <div class="d-flex gap-2 mt-3">
+          <button type="button" class="btn btn-primary btn-sm" id="adminPhotoUpload"><i class="bi bi-upload"></i> Upload picture</button>
+          <button type="button" class="btn btn-outline-danger btn-sm" id="adminPhotoRemove" <%= profilePhoto ? "" : "disabled" %>><i class="bi bi-trash"></i> Remove picture</button>
+        </div>
+      </section>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-primary" id="adminProfilePassword"><i class="bi bi-key"></i> Change password</button><button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button></div>
+  </div></div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3"><div class="toast" id="toast" role="status"><div class="toast-body" id="toastMsg"></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(() => {
+'use strict';
+const CSRF = <%- JSON.stringify(CSRF) %>;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const view = $('#view');
+let CFG = null, CUR = 'home', USERS = [], DEL_N = 0, RECOVERY_N = 0, DEL_FILTER = 'pending';
+
+/* ---------------- API ---------------- */
+async function api(action, o = {}) {
+  const params = {api: action};
+  Object.entries(o.params || {}).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== '') params[k] = v; });
+  const opt = {method: o.method || 'GET', headers: {'Accept': 'application/json'}, credentials: 'same-origin'};
+  if (opt.method === 'POST') {
+    opt.headers['Content-Type'] = 'application/json';
+    opt.headers['X-CSRF-Token'] = CSRF;
+    opt.body = JSON.stringify(o.body || {});
+  }
+  let res, d;
+  try { res = await fetch('admin?' + new URLSearchParams(params), opt); } catch (e) { throw new Error('Cannot reach the server.'); }
+  try { d = await res.json(); } catch (e) { throw new Error('Unexpected server response.'); }
+  if (res.status === 401) { location.href = 'login'; throw new Error(d.error || 'Session expired.'); }
+  if (!d.ok) throw new Error(d.error || 'Request failed.');
+  return d;
+}
+const post = (act, body) => api(act, {method: 'POST', body});
+
+/* ---------------- helpers ---------------- */
+const toastEl = $('#toast'), toastObj = bootstrap.Toast.getOrCreateInstance(toastEl, {delay: 5000});
+function toast(msg, bad) {
+  toastEl.classList.remove('text-bg-success', 'text-bg-danger');
+  toastEl.classList.add(bad ? 'text-bg-danger' : 'text-bg-success');
+  $('#toastMsg').textContent = msg;
+  toastObj.show();
+}
+const nf = v => Number(v || 0).toLocaleString('en-US', {maximumFractionDigits: 2});
+const dt = v => v ? esc(String(v).slice(0, 16)) : '<span class="text-muted">&ndash;</span>';
+const human = k => String(k).replace(/_/g, ' ');
+const kpi = (ic, l, v, s, cls = '', detail = '') => `<div class="col-6 col-xl-3">${detail
+  ? `<button type="button" class="kpi ${cls} dashboard-kpi" data-dash="${detail}" aria-label="View details: ${esc(l)}">`
+  : `<div class="kpi ${cls}">`}<i class="bi ${ic}"></i><div><div class="kl">${l}</div><div class="kv">${v}</div>${s ? `<div class="ks">${s}</div>` : ''}</div>${detail ? '</button>' : '</div>'}</div>`;
+const titleOf = g => g === 'Male' ? 'Mr.' : g === 'Female' ? 'Ms.' : '';
+
+/* What did the user do?  (audit_log action + entity => sentence) */
+function what(a, e, id, label = '') {
+  const entMap = (CFG && CFG.ent) ? CFG.ent : {};
+  const E = (entMap[e] || [e, e]), pl = E[0], one = E[1], tgt = id ? (label ? `${one}: ${label}` : `${one} #${id}`) : pl;
+  switch (a) {
+    case 'create': return e === 'assign' ? 'Assigned a driver to a truck' + (id ? ` (#${id})` : '') : `Added ${tgt}`;
+    case 'update': return `Edited ${tgt}`;
+    case 'delete': return `Deleted ${tgt}`;
+    case 'approve': return `Approved ${tgt}`;
+    case 'return': return `Returned ${tgt} to the record officer`;
+    case 'approve_all': return `Approved all waiting ${pl}`;
+    case 'detach': return 'Detached a driver from a truck' + (id ? ` (#${id})` : '');
+    case 'daily_status': return 'Registered daily truck status';
+    case 'profile_update': return 'Updated own profile';
+    case 'password_change': return 'Changed own password';
+    case 'create_user': return 'Created a user account' + (id ? ` (#${id})` : '');
+    case 'update_user': return 'Edited a user account' + (id ? ` (#${id})` : '');
+    case 'reset_password': return 'Reset a user password' + (id ? ` (#${id})` : '');
+    case 'user_active': return 'Activated / deactivated a user account' + (id ? ` (#${id})` : '');
+    case 'message_director': return 'Sent a message to the Director';
+    case 'reply_director_message': return 'Replied to a Director message';
+    case 'reply_admin_message': return 'Replied to a System Admin message';
+    case 'restore': return `Restored deleted ${tgt}`;
+    case 'purge': return `Permanently deleted ${tgt}`;
+    case 'login': return 'Logged in';
+    case 'logout': return 'Logged out';
+    case 'profile_photo': return 'Updated profile photo';
+    case 'profile_photo_remove': return 'Removed profile photo';
+    case 'upload_document': return 'Uploaded a document' + (id ? ` (#${id})` : '');
+    case 'view_document': return 'Viewed a document' + (id ? ` (#${id})` : '');
+    case 'download_document': return 'Downloaded a document' + (id ? ` (#${id})` : '');
+    case 'delete_document': return 'Deleted a document' + (id ? ` (#${id})` : '');
+  }
+  return `${human(a)} ${tgt}`;
+}
+
+/* ---------------- deleted-file notification ---------------- */
+function setPending(n, announce) {
+  if (announce && n > DEL_N) toast(`${n - DEL_N} file(s) were deleted. Your decision is needed.`, true);
+  DEL_N = n;
+  $('#bell').textContent = n; $('#bell').hidden = !n;
+  $('#navBadge').textContent = n; $('#navBadge').hidden = !n;
+  updateAlerts();
+}
+function setRecoveryPending(n, announce) {
+  if (announce && n > RECOVERY_N) toast(`${n - RECOVERY_N} password recovery request(s) need review.`, true);
+  RECOVERY_N = n;
+  $('#recoveryBadge').textContent = n; $('#recoveryBadge').hidden = !n;
+  updateAlerts();
+}
+let MESSAGE_REPLY_N = 0;
+function setMessagesPending(n, announce) {
+  if (announce && n > MESSAGE_REPLY_N) toast(`${n - MESSAGE_REPLY_N} new Director repl${n - MESSAGE_REPLY_N === 1 ? 'y' : 'ies'} need your attention.`);
+  MESSAGE_REPLY_N = n;
+  const badge = $('#adminMessageCount');
+  badge.textContent = n > 99 ? '99+' : String(n);
+  badge.hidden = n === 0;
+  $('#messagesBadge').textContent = n || '';
+  $('#messagesBadge').hidden = n === 0;
+}
+async function refreshMessagesPending(announce = false) {
+  try { setMessagesPending((await api('director_reply_count')).count, announce); }
+  catch (error) { console.error('Could not refresh Director reply notifications.', error); }
+}
+function updateAlerts() {
+  const alerts = [];
+  if (DEL_N && CUR !== 'deleted') alerts.push(`<div class="alert alert-warning d-flex align-items-center mb-3"><i class="bi bi-exclamation-triangle me-2"></i><span class="me-auto"><strong>${DEL_N}</strong> deleted file${DEL_N === 1 ? '' : 's'} waiting for your decision.</span><a class="btn btn-sm btn-warning" href="#deleted">Review now</a></div>`);
+  if (RECOVERY_N && CUR !== 'recovery') alerts.push(`<div class="alert alert-warning d-flex align-items-center mb-3"><i class="bi bi-key me-2"></i><span class="me-auto"><strong>${RECOVERY_N}</strong> password recovery request${RECOVERY_N === 1 ? '' : 's'} waiting for review.</span><a class="btn btn-sm btn-warning" href="#recovery">Review now</a></div>`);
+  if (MESSAGE_REPLY_N && CUR !== 'messages') alerts.push(`<div class="alert alert-info d-flex align-items-center mb-3"><i class="bi bi-envelope me-2"></i><span class="me-auto"><strong>${MESSAGE_REPLY_N}</strong> new Director repl${MESSAGE_REPLY_N === 1 ? 'y' : 'ies'}.</span><a class="btn btn-sm btn-info" href="#messages">Open messages</a></div>`);
+  $('#alertBar').innerHTML = alerts.join('');
+}
+
+/* ---------------- navigation ---------------- */
+function setActive(key) {
+  const base = key.startsWith('a:') ? 'activity' : key;
+  $$('#nav .nl[data-go]').forEach(b => b.classList.toggle('active', b.dataset.go === base));
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#adminMessageBell')) {
+    if (location.hash === '#messages') render(); else location.hash = 'messages';
+    return;
+  }
+  const b = e.target.closest('[data-go]');
+  if (b) { const k = b.dataset.go; if (location.hash === '#' + k) render(); else location.hash = k; if (innerWidth < 992) document.body.classList.remove('sb-show'); }
+});
+$('#menuBtn').addEventListener('click', () => document.body.classList.toggle(innerWidth < 992 ? 'sb-show' : 'sb-hide'));
+window.addEventListener('hashchange', render);
+
+async function render() {
+  const key = (location.hash || '#home').slice(1) || 'home';
+  CUR = key; setActive(key);
+  view.innerHTML = '<div class="text-center text-muted py-5"><div class="spinner-border spinner-border-sm me-2"></div>Loading&hellip;</div>';
+  try {
+    if (key === 'users') await vUsers();
+    else if (key === 'messages') await vMessages();
+    else if (key === 'recovery') await vRecovery();
+    else if (key === 'activity') await vActivity(0);
+    else if (key.startsWith('a:')) await vActivity(parseInt(key.slice(2), 10) || 0);
+    else if (key.startsWith('detail:')) await vDashboardDetail(key.slice(7));
+    else if (key === 'deleted') await vDeleted();
+    else if (key === 'appearance') vAppearance();
+    else await vHome();
+  } catch (e) { view.innerHTML = `<div class="alert alert-danger">${esc(e.message)}</div>`; }
+  setPending(DEL_N);
+  scrollTo(0, 0);
+}
+
+function getAppearance() {
+  try {
+    const stored = JSON.parse(localStorage.getItem('tims.admin.appearance') || '{}');
+    return {
+      theme: stored.theme === 'dark' ? 'dark' : 'light',
+      font: ['ibm', 'system', 'arial', 'georgia'].includes(stored.font) ? stored.font : 'ibm'
+    };
+  } catch (error) {
+    return {theme: 'light', font: 'ibm'};
+  }
+}
+function applyAppearance(preferences) {
+  const fonts = {ibm: "'IBM Plex Sans','Noto Sans Ethiopic',system-ui,sans-serif", system: "system-ui,sans-serif", arial: "Arial,sans-serif", georgia: "Georgia,serif"};
+  document.body.classList.toggle('theme-dark', preferences.theme === 'dark');
+  document.documentElement.dataset.adminTheme = preferences.theme;
+  document.documentElement.style.setProperty('--admin-font', fonts[preferences.font]);
+  try {
+    localStorage.setItem('tims.admin.appearance', JSON.stringify(preferences));
+  } catch (error) {
+    toast('Could not save appearance preferences in this browser.', true);
+  }
+}
+function vAppearance() {
+  const preferences = getAppearance();
+  view.innerHTML = `<div class="ph"><h1>Appearance</h1></div>
+    <div class="card-x" style="max-width:640px">
+      <p class="text-muted">These preferences apply to the System Admin page in this browser.</p>
+      <div class="mb-3"><label class="form-label" for="appearanceFont">Page font</label>
+        <select class="form-select" id="appearanceFont">
+          <option value="ibm" ${preferences.font === 'ibm' ? 'selected' : ''}>IBM Plex Sans</option>
+          <option value="system" ${preferences.font === 'system' ? 'selected' : ''}>System default</option>
+          <option value="arial" ${preferences.font === 'arial' ? 'selected' : ''}>Arial</option>
+          <option value="georgia" ${preferences.font === 'georgia' ? 'selected' : ''}>Georgia</option>
+        </select>
+      </div>
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" role="switch" id="appearanceDark" ${preferences.theme === 'dark' ? 'checked' : ''}>
+        <label class="form-check-label" for="appearanceDark">Dark page</label>
+      </div>
+      <button class="btn btn-outline-secondary btn-sm mt-3" id="appearanceReset"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset to defaults</button>
+    </div>`;
+  const save = () => applyAppearance({font: $('#appearanceFont').value, theme: $('#appearanceDark').checked ? 'dark' : 'light'});
+  $('#appearanceFont').addEventListener('change', save);
+  $('#appearanceDark').addEventListener('change', save);
+  $('#appearanceReset').addEventListener('click', () => {
+    applyAppearance({font: 'ibm', theme: 'light'});
+    vAppearance();
+    toast('Appearance reset to defaults.');
+  });
+}
+
+/* ---------------- home dashboard ---------------- */
+async function vHome() {
+  const d = await api('dashboard'), c = d.counts || {}, m = d.month || {}, o = d.os || {};
+  const urows = (d.users || []).map(u => `<tr><td>${esc(u.full_name)}</td><td>${esc(u.role_name)}</td><td class="num">${nf(u.logins)}</td><td>${dt(u.last_login)}</td></tr>`).join('');
+  const arows = (d.recent || []).map(r => `<tr><td class="text-muted">${dt(r.created_at)}</td><td>${esc(r.full_name || '?')} <span class="text-muted">(${esc(r.role_name || '')})</span></td><td>${esc(what(r.action, r.entity_type, r.entity_id))}</td></tr>`).join('');
+  view.innerHTML = `<div class="ph"><h1>Welcome, ${esc(CFG?.user?.name || 'Admin')}</h1><span class="text-muted">${esc(d.today)}</span></div>
+  <div class="row g-3 mb-3">
+    ${kpi('bi-people', 'Users', nf(c.users), `${nf(c.active_users)} active`, '', 'users')}
+    ${kpi('bi-box-arrow-in-right', 'Logins today', nf(c.logins_today), `${nf(c.logins_month)} this month`, '', 'logins_today')}
+    ${kpi('bi-activity', 'Actions today', nf(c.actions_today), `${nf(c.actions_all)} in total`, '', 'actions_today')}
+    ${kpi('bi-trash3', 'Deleted files', nf(c.deleted_pending), 'waiting for your decision', c.deleted_pending ? 'bad' : 'warn', 'deleted_pending')}
+  </div>
+  <h2 class="h6 text-muted mb-2">System data</h2>
+  <div class="row g-3 mb-3">
+    ${kpi('bi-truck', 'Trucks', nf(c.trucks), `${nf(c.free_trucks)} without driver`, '', 'trucks')}
+    ${kpi('bi-person-badge', 'Drivers', nf(c.drivers), `${nf(c.free_drivers)} without truck`, '', 'drivers')}
+    ${kpi('bi-diagram-3', 'Operations', nf(c.operations), `${nf(c.customers)} customers`, '', 'operations')}
+    ${kpi('bi-people', 'Customers', nf(c.customers), 'registered customers', '', 'customers')}
+  </div>
+  <h2 class="h6 text-muted mb-2">ERTE performance &ndash; ${esc(d.month_label)}</h2>
+  <div class="row g-3 mb-3">
+    ${kpi('bi-signpost-2', 'Trips', nf(m.trips), '', '', 'trips')}${kpi('bi-box-seam', 'Ton-KM', nf(m.ton_km), '', '', 'ton_km')}
+    ${kpi('bi-cash-coin', 'Revenue (Birr)', nf(m.revenue), 'Expense ' + nf(m.expense), 'ok', 'revenue')}
+    ${kpi('bi-graph-up-arrow', 'Operating profit', nf(m.profit), 'Outsource revenue ' + nf(o.revenue), Number(m.profit) < 0 ? 'bad' : 'ok', 'profit')}
+  </div>
+  <div class="row g-3">
+    <div class="col-lg-6"><div class="card-x p-0 h-100"><h2 class="h6 p-3 pb-2 mb-0">Users and logins</h2><div class="tw"><table class="tbl"><thead><tr><th>User</th><th>Role</th><th class="num">Logins</th><th>Last login</th></tr></thead><tbody>${urows}</tbody></table></div></div></div>
+    <div class="col-lg-6"><div class="card-x p-0 h-100"><h2 class="h6 p-3 pb-2 mb-0">Latest activity</h2>${arows ? `<div class="tw"><table class="tbl"><thead><tr><th>Time</th><th>User</th><th>What</th></tr></thead><tbody>${arows}</tbody></table></div>` : '<div class="empty">No activity yet.</div>'}</div></div>
+  </div>`;
+}
+
+async function vDashboardDetail(type) {
+  const d = await api('dashboard_detail', {params: {type}});
+  const rows = d.rows || [];
+  const labels = {
+    user_id: 'Activity', full_name: 'User / name', username: 'Username', role: 'Role', role_name: 'Role',
+    is_active: 'Status', last_login_at: 'Last login', logged_in_at: 'Login time', ip_address: 'IP address',
+    action: 'Action', entity_type: 'Record type', entity_id: 'Record ID', details: 'Details', created_at: 'Time',
+    record_type: 'Record type', record_id: 'Record ID', label: 'Record', deleted_at: 'Deleted at', deleted_by: 'Deleted by',
+    plate_number: 'Plate number', model: 'Model', service_start_date: 'Service start', mobile_number: 'Phone',
+    hired_date: 'Hired date', operation_code: 'Operation', customer_name: 'Customer', starting_date: 'Start date',
+    cargo_volume_tons: 'Cargo (ton)', fo_number: 'FO number', driver_name: 'Driver', dispatch_date: 'Dispatch date',
+    trip_count: 'Trips', ton_km: 'Ton-KM', revenue: 'Revenue', operating_profit: 'Operating profit'
+  };
+  const keys = rows.length ? Object.keys(rows[0]) : [];
+  const header = keys.map(key => `<th>${esc(labels[key] || human(key))}</th>`).join('');
+  const body = rows.map(row => `<tr>${keys.map(key => {
+    const value = row[key];
+    if (key === 'user_id' && value) return `<td><button type="button" class="btn btn-sm btn-outline-primary" data-activity-user="${Number(value)}">View activity</button></td>`;
+    if (key === 'is_active') return `<td>${Number(value) ? 'Active' : 'Inactive'}</td>`;
+    if (key === 'action' && row.entity_type) return `<td>${esc(what(value, row.entity_type, row.entity_id))}</td>`;
+    return `<td>${value === null || value === undefined || value === '' ? '<span class="text-muted">&ndash;</span>' : esc(value)}</td>`;
+  }).join('')}</tr>`).join('');
+  view.innerHTML = `<div class="ph"><h1>${esc(d.title)}</h1><a class="btn btn-sm btn-outline-secondary" href="#">Back to dashboard</a>
+    ${type === 'deleted_pending' ? '<a class="btn btn-sm btn-primary" href="#deleted">Review deleted files</a>' : ''}</div>
+    <div class="card-x p-0">${rows.length
+      ? `<div class="tw"><table class="tbl"><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table></div>`
+      : '<div class="empty">No records to show.</div>'}</div>`;
+}
+
+/* ---------------- users & accounts ---------------- */
+const userModal = new bootstrap.Modal('#userModal'), credModal = new bootstrap.Modal('#credModal'), pwModal = new bootstrap.Modal('#pwModal');
+const adminProfileModal = new bootstrap.Modal('#adminProfileModal');
+let hasAdminPhoto = <%= profilePhoto ? "true" : "false" %>;
+const adminPersonNamePattern = /^\p{L}+(?:[ '\u2019-]\p{L}+)*$/u;
+function bindAdminPersonName(input) {
+  const validate = () => input.setCustomValidity(!input.value.trim() || adminPersonNamePattern.test(input.value.trim())
+    ? '' : 'Use letters, spaces, apostrophes, or hyphens only.');
+  input.addEventListener('input', () => {
+    input.value = input.value.replace(/[^\p{L}\s'\u2019-]/gu, '');
+    validate();
+  });
+  validate();
+}
+function bindAdminMobile(input) {
+  input.type = 'tel';
+  input.inputMode = 'numeric';
+  input.maxLength = 10;
+  input.placeholder = '09XXXXXXXX';
+  const validate = () => input.setCustomValidity(input.value && !/^09\d{8}$/.test(input.value)
+    ? 'Enter 10 digits starting with 09.' : '');
+  input.addEventListener('input', () => {
+    input.value = input.value.replace(/\D/g, '').slice(0, 10);
+    validate();
+  });
+  validate();
+}
+bindAdminPersonName($('#u_name'));
+bindAdminPersonName($('#adminProfileName'));
+bindAdminMobile($('#adminProfilePhone'));
+$('#profileOpen').addEventListener('click', () => adminProfileModal.show());
+$('#adminProfileOpen').addEventListener('click', () => adminProfileModal.show());
+$('#adminProfilePassword').addEventListener('click', () => {
+  adminProfileModal.hide();
+  $('#pwOpen').click();
+});
+$('#adminProfileSave').addEventListener('click', async e => {
+  const button = e.currentTarget;
+  const fullName = $('#adminProfileName').value.trim();
+  const username = $('#adminProfileUsername').value.trim();
+  const gender = $('#adminProfileGender').value;
+  const phone = $('#adminProfilePhone').value.trim();
+  if (!fullName || !username) return toast('Enter your full name and username.', true);
+  if (!$('#adminProfileName').reportValidity() || !$('#adminProfilePhone').reportValidity()) return;
+  button.disabled = true;
+  try {
+    const result = await post('profile_save', {full_name: fullName, username, gender, phone_number: phone});
+    CFG.user.name = result.name;
+    CFG.user.username = result.username;
+    CFG.user.gender = result.gender;
+    CFG.user.phone = result.phone;
+    $('#adminTopName').textContent = result.name;
+    $('#adminSidebarName').textContent = result.name;
+    $('#adminInitials').textContent = [...result.name.trim()].slice(0, 2).join('').toUpperCase();
+    $('#adminPhotoInitials').textContent = $('#adminInitials').textContent;
+    USERS = [];
+    toast('Profile updated.');
+  } catch (err) { toast(err.message, true); }
+  button.disabled = false;
+});
+function setAdminPhoto(photo) {
+  const avatar = $('#adminAvatar'), preview = $('#adminPhotoPreview');
+  if (photo) {
+    avatar.src = photo; avatar.hidden = false; $('#adminInitials').hidden = true;
+    preview.src = photo; preview.hidden = false; $('#adminPhotoInitials').hidden = true;
+    hasAdminPhoto = true;
+  } else {
+    avatar.removeAttribute('src'); avatar.hidden = true; $('#adminInitials').hidden = false;
+    preview.removeAttribute('src'); preview.hidden = true; $('#adminPhotoInitials').hidden = false;
+    hasAdminPhoto = false;
+  }
+  $('#adminPhotoRemove').disabled = !hasAdminPhoto;
+}
+$('#adminPhotoUpload').addEventListener('click', async e => {
+  const button = e.currentTarget, file = $('#adminPhotoInput').files[0];
+  if (!file) return toast('Choose a picture to upload.', true);
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size < 1 || file.size > 2 * 1024 * 1024) {
+    return toast('Choose a JPG, PNG, or WebP image no larger than 2 MB.', true);
+  }
+  const form = new FormData();
+  form.append('photo', file);
+  button.disabled = true;
+  try {
+    const response = await fetch('admin?api=profile_photo', {
+      method: 'POST', headers: {'Accept': 'application/json', 'X-CSRF-Token': CSRF},
+      credentials: 'same-origin', body: form
+    });
+    const result = await response.json();
+    if (response.status === 401) { location.href = 'login'; throw new Error(result.error || 'Session expired.'); }
+    if (!result.ok) throw new Error(result.error || 'Upload failed.');
+    setAdminPhoto(result.photo);
+    $('#adminPhotoInput').value = '';
+    toast('Profile picture updated.');
+  } catch (err) { toast(err.message || 'Unexpected server response.', true); }
+  button.disabled = false;
+});
+$('#adminPhotoRemove').addEventListener('click', async e => {
+  const button = e.currentTarget;
+  if (!hasAdminPhoto) return;
+  button.disabled = true;
+  try {
+    await post('profile_photo_remove', {});
+    setAdminPhoto(null);
+    toast('Profile picture removed.');
+  } catch (err) { toast(err.message, true); }
+  button.disabled = !hasAdminPhoto;
+});
+let EDIT_ID = null;
+async function vUsers() {
+  USERS = (await api('users')).rows;
+  const rows = USERS.map(u => `<tr>
+    <td><strong>${esc(u.full_name)}</strong><div class="small text-muted">${esc(u.gender || '')}</div></td><td>${esc(u.username)}</td><td>${esc(u.role_name)}</td>
+    <td>${esc(u.phone_number || '')}</td>
+    <td><span class="stb ${Number(u.is_active) ? 'st-on' : 'st-off'}">${Number(u.is_active) ? 'Active' : 'Inactive'}</span></td>
+    <td class="num">${nf(u.logins)}<div class="small text-muted">${nf(u.logins_30d)} in 30 days</div></td><td>${dt(u.last_login)}</td><td class="num">${nf(u.actions)}</td>
+    <td class="act">
+      <button class="btn btn-sm btn-outline-secondary" data-act="uact" data-id="${u.user_id}" title="View activity"><i class="bi bi-clock-history"></i></button>
+      <button class="btn btn-sm btn-outline-primary" data-act="uedit" data-id="${u.user_id}" title="Edit"><i class="bi bi-pencil"></i></button>
+      <button class="btn btn-sm btn-warning" data-act="ureset" data-id="${u.user_id}" title="Reset password"><i class="bi bi-key"></i></button>
+      ${Number(u.user_id) === Number(CFG?.user?.id ?? 0) ? '' : `<button class="btn btn-sm ${Number(u.is_active) ? 'btn-outline-danger' : 'btn-success'}" data-act="utoggle" data-id="${u.user_id}" title="${Number(u.is_active) ? 'Deactivate' : 'Activate'}"><i class="bi ${Number(u.is_active) ? 'bi-person-x' : 'bi-person-check'}"></i></button>
+      <button class="btn btn-sm btn-outline-danger" data-act="udelete" data-id="${u.user_id}" title="Delete user"><i class="bi bi-trash"></i></button>`}
+    </td></tr>`).join('');
+  view.innerHTML = `<div class="ph"><h1>Users &amp; accounts</h1><button class="btn btn-sm btn-primary" data-act="uadd"><i class="bi bi-person-plus"></i> Create account</button></div>
+  <div class="card-x p-0"><div class="tw"><table class="tbl"><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Phone</th><th>Status</th><th class="num">Logins</th><th>Last login</th><th class="num">Actions</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+async function vRecovery() {
+  const [requests, users, settings] = await Promise.all([api('recovery_requests'), api('users'), api('recovery_settings')]);
+  setRecoveryPending(requests.rows.length);
+  USERS = users.rows;
+  const accounts = USERS.map(u => `<option value="${u.user_id}">${esc(u.full_name)} — ${esc(u.username)} (${esc(u.role_name)})</option>`).join('');
+  const cards = requests.rows.map(r => `<div class="card-x mb-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><strong>${esc(r.full_name)}</strong><span class="small text-muted">${dt(r.requested_at)}</span></div>
+    <div class="mb-3">Phone: ${esc(r.phone_number)}</div>
+    <div class="row g-2 align-items-end"><div class="col-md-8"><label class="form-label" for="recoveryUser${r.request_id}">Verified user account</label>
+      <select class="form-select" id="recoveryUser${r.request_id}" data-recovery-user="${r.request_id}"><option value="">Select the matching account</option>${accounts}</select></div>
+      <div class="col-md-4"><button class="btn btn-warning w-100" data-act="rreset" data-id="${r.request_id}"><i class="bi bi-key"></i> Reset account</button></div></div>
+    <div class="form-text mt-2">Verify the caller’s identity before resetting. The account’s other records will not be changed.</div>
+  </div>`).join('');
+  view.innerHTML = `<div class="ph"><h1>Password recovery requests</h1></div>
+    <div class="card-x mb-3"><h2 class="h6">Reset credentials</h2>
+      <p class="small text-muted">Each reset uses this username and generates a new four-digit temporary password. Keep this username reserved for account recovery.</p>
+      <div class="row g-2 align-items-end"><div class="col-md-8"><label class="form-label" for="resetUsername">Constant reset username</label>
+        <input class="form-control" id="resetUsername" maxlength="80" value="${esc(settings.reset_username)}" autocomplete="off"></div>
+        <div class="col-md-4"><button class="btn btn-outline-primary w-100" data-act="rsave">Save reset username</button></div></div>
+    </div>
+    ${cards || '<div class="card-x empty"><i class="bi bi-check2-circle fs-2 d-block mb-2 text-success"></i>No password recovery requests are waiting.</div>'}`;
+}
+async function vMessages() {
+  const d = await api('director_messages');
+  const threads = d.threads.map(thread => `<article class="card-x mb-3" data-message-thread="${Number(thread.message_id)}-${Number(thread.director_id)}">
+    <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+      <h2 class="h6 mb-0">Conversation with ${esc(thread.director_name)}</h2>
+      <span class="small text-muted text-nowrap">${dt(thread.sent_at)}</span>
+    </div>
+    <div class="border rounded-3 p-3 mb-3 bg-light">
+      <strong>System Admin</strong><div class="mt-1" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(thread.message)}</div>
+      <div class="small text-muted mt-2">${thread.read_at ? 'Read by Director' : 'Not read yet'}</div>
+    </div>
+    ${thread.replies.map(reply => `<div class="border rounded-3 p-3 mb-2 ${Number(reply.sender_id) === Number(CFG?.user?.id ?? 0) ? 'ms-md-5' : 'me-md-5'}">
+      <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+        <strong>${esc(reply.sender_name || (Number(reply.sender_id) === Number(CFG?.user?.id ?? 0) ? 'System Admin' : thread.director_name))}</strong>
+        <span class="small text-muted text-nowrap">${dt(reply.sent_at)}</span>
+      </div>
+      <div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(reply.message)}</div>
+      ${Number(reply.sender_id) === Number(CFG?.user?.id ?? 0) ? '' : (reply.admin_read_at ? '<div class="small text-muted mt-2">Read</div>' : '<div class="small text-primary mt-2" data-admin-reply-unread>New</div>')}
+    </div>`).join('')}
+    <label class="form-label small" for="adminReply${Number(thread.message_id)}_${Number(thread.director_id)}">Reply to ${esc(thread.director_name)}</label>
+    <textarea class="form-control mb-2" id="adminReply${Number(thread.message_id)}_${Number(thread.director_id)}" rows="2" maxlength="2000" data-thread-reply placeholder="Write a reply..."></textarea>
+    <button type="button" class="btn btn-sm btn-primary" data-act="director-message-reply"
+      data-message-id="${Number(thread.message_id)}" data-director-id="${Number(thread.director_id)}">
+      <i class="bi bi-reply me-1"></i>Send reply</button>
+  </article>`).join('');
+  view.innerHTML = `<div class="ph"><h1>Messages to Director</h1></div>
+    <div class="card-x mb-3" style="max-width:760px">
+      <h2 class="h6">Send a notification</h2>
+      <p class="small text-muted">This message will be sent to every active Director account. Replies appear in each Director's conversation.</p>
+      <label class="form-label" for="directorMessageText">Message</label>
+      <textarea class="form-control mb-2" id="directorMessageText" rows="4" maxlength="2000" placeholder="Write a message for the Director..."></textarea>
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="small text-muted">Maximum 2000 characters</span>
+        <button type="button" class="btn btn-primary" data-act="director-message-send"><i class="bi bi-send me-1"></i>Send message</button>
+      </div>
+    </div>
+    <section aria-label="Director conversations">
+      <h2 class="h6 mb-3">Conversations</h2>
+      ${threads || '<div class="card-x empty">No messages sent yet.</div>'}
+    </section>`;
+  const currentAdminId = Number(CFG?.user?.id ?? 0);
+  const unreadReplyIds = d.threads.flatMap(thread => thread.replies
+    .filter(reply => Number(reply.sender_id) !== currentAdminId && !reply.admin_read_at)
+    .map(reply => Number(reply.reply_id))).filter(id => id > 0);
+  if (unreadReplyIds.length) {
+    await post('director_message_replies_read', {ids: unreadReplyIds});
+    view.querySelectorAll('[data-admin-reply-unread]').forEach(el => {
+      el.textContent = 'Read';
+      el.classList.replace('text-primary', 'text-muted');
+      el.removeAttribute('data-admin-reply-unread');
+    });
+  }
+  await refreshMessagesPending();
+}
+function openUser(u) {
+  EDIT_ID = u ? u.user_id : null;
+  $('#userTitle').textContent = u ? 'Edit user' : 'Create account';
+  $('#u_name').value = u ? u.full_name : '';
+  $('#u_user').value = u ? u.username : '';
+  $('#u_gender').value = u && u.gender ? u.gender : '';
+  const allRoles = (CFG && CFG.roles) ? CFG.roles : [];
+  const allowedRoles = u
+    ? allRoles.filter(r => u.role === 'system_admin' ? r.code === 'system_admin' : ['director', 'record_officer', 'data_analysis', 'team_leader'].includes(r.code))
+    : allRoles.filter(r => ['director', 'record_officer', 'data_analysis', 'team_leader'].includes(r.code));
+  $('#u_role').innerHTML = '<option value="">Select one</option>' + allowedRoles.map(r => `<option value="${r.role_id}">${esc(r.name)}</option>`).join('');
+  $('#u_role').value = u ? String(u.role_id) : '';
+  $('#u_pass').value = '';
+  $('#u_passWrap').hidden = !!u;
+  userModal.show();
+}
+function showCred(title, info, username, password) {
+  $('#credTitle').textContent = title;
+  $('#credInfo').textContent = info;
+  $('#credUser').value = username; $('#credPass').value = password;
+  credModal.show();
+}
+$('#credCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#credPass').value); toast('Password copied.'); }
+  catch (e) { $('#credPass').select(); toast('Press Ctrl+C to copy.', true); }
+});
+$('#userForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!e.currentTarget.reportValidity()) return;
+  const btn = $('button[type=submit]', e.target); btn.disabled = true;
+  try {
+    const r = await post('user_save', {id: EDIT_ID, full_name: $('#u_name').value, username: $('#u_user').value,
+      gender: $('#u_gender').value, role_id: $('#u_role').value, password: $('#u_pass').value});
+    userModal.hide();
+    if (r.password) showCred('Account created', r.generated ? 'A temporary password was created.' : 'The account was created with the password you typed.', r.username, r.password);
+    else toast('Saved.');
+    await vUsers();
+  } catch (err) { toast(err.message, true); }
+  btn.disabled = false;
+});
+$('#pwOpen').addEventListener('click', () => { $('#pwCur').value = $('#pwNew').value = $('#pwConf').value = ''; pwModal.show(); });
+$('#pwSave').addEventListener('click', async e => {
+  const b = e.currentTarget; b.disabled = true;
+  try {
+    if (!$('#pwCur').value || !$('#pwNew').value || !$('#pwConf').value) throw new Error('Fill in all password fields.');
+    await post('password_change', {current_password: $('#pwCur').value, new_password: $('#pwNew').value, confirm_password: $('#pwConf').value});
+    pwModal.hide(); toast('Password changed successfully.');
+  } catch (err) { toast(err.message, true); }
+  b.disabled = false;
+});
+
+/* ---------------- user activity ---------------- */
+async function vActivity(uid) {
+  if (!USERS.length) USERS = (await api('users')).rows;
+  view.innerHTML = `<div class="ph"><h1>User activity</h1></div>
+  <div class="card-x mb-3 noprint"><div class="flt">
+    <div><label class="form-label small mb-0" for="af_user">Select user first *</label><select id="af_user" class="form-select form-select-sm" required>
+      <option value="">Select a user</option>${USERS.map(u => `<option value="${u.user_id}" ${Number(u.user_id) === uid ? 'selected' : ''}>${esc(u.full_name)} (${esc(u.role_name)})</option>`).join('')}</select></div>
+    <div><label class="form-label small mb-0" for="af_period">Time range</label><select id="af_period" class="form-select form-select-sm">
+      <option value="hour">Last hour</option><option value="day" selected>Today</option><option value="week">Last 7 days</option><option value="month">This month</option><option value="custom">Custom range</option></select></div>
+    <div><label class="form-label small mb-0" for="af_from">From date &amp; time</label><input type="datetime-local" id="af_from" class="form-control form-control-sm"></div>
+    <div><label class="form-label small mb-0" for="af_to">To date &amp; time</label><input type="datetime-local" id="af_to" class="form-control form-control-sm"></div>
+    <button class="btn btn-sm btn-primary" data-act="arun"><i class="bi bi-search"></i> View activity</button>
+    <button class="btn btn-sm btn-outline-danger" data-act="aclear"><i class="bi bi-trash"></i> Clear selected activity</button>
+    <button class="btn btn-sm btn-outline-secondary" data-act="print" aria-label="Print activity"><i class="bi bi-printer"></i></button></div>
+    <p class="form-text mb-0 mt-2">Choose a user and time range, then select View activity. Clearing removes that user’s activity and login history only within the selected range. Leave both dates empty to clear all their history.</p></div>
+  <div id="aOut"><div class="card-x empty">Select a user and choose <strong>View activity</strong>.</div></div>`;
+  setActivityRange('day');
+  if (uid) await runActivity();
+}
+function localDateTime(date) {
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 16);
+}
+function setActivityRange(period) {
+  $('#af_period').value = period;
+  if (period === 'custom') return;
+  const end = new Date(), start = new Date(end);
+  if (period === 'hour') start.setHours(start.getHours() - 1);
+  else if (period === 'week') { start.setDate(start.getDate() - 7); end.setHours(23, 59, 0, 0); }
+  else if (period === 'month') { start.setDate(1); start.setHours(0, 0, 0, 0); end.setHours(23, 59, 0, 0); }
+  else { start.setHours(0, 0, 0, 0); end.setHours(23, 59, 0, 0); }
+  $('#af_from').value = localDateTime(start);
+  $('#af_to').value = localDateTime(end);
+}
+async function runActivity() {
+  const user = $('#af_user').value;
+  if (!user) {
+    $('#aOut').innerHTML = '<div class="card-x empty">Select a user before viewing activity.</div>';
+    return;
+  }
+  const params = {user, from: $('#af_from').value, to: $('#af_to').value};
+  const d = await api('activity', {params});
+  let h = '';
+  if (d.user) {
+    const u = d.user;
+    h += `<div class="row g-3 mb-3"><div class="col-12"><h2 class="h6 mb-0">Activity for ${esc(u.full_name)} (${esc(u.role_name)})</h2></div>
+      ${kpi('bi-box-arrow-in-right', 'Logins in selected range', nf(d.logins.length))}
+      ${kpi('bi-activity', 'Actions in selected range', nf(d.log.length))}
+      ${kpi('bi-calendar-check', 'Logins, last 30 days', nf(u.logins_30d))}
+      ${kpi('bi-clock', 'Last login', u.last_login ? esc(String(u.last_login).slice(0, 10)) : '&ndash;', u.last_login ? esc(String(u.last_login).slice(11, 16)) : 'never logged in')}</div>`;
+  }
+  const srows = d.summary.map(r => `<tr><td>${esc(what(r.action, r.entity_type))}</td><td>${r.fields_changed ? esc(r.fields_changed) : '<span class="text-muted">&ndash;</span>'}</td><td class="num">${nf(r.c)}</td><td>${dt(r.last_at)}</td></tr>`).join('');
+  h += `<div class="card-x p-0 mb-3"><h2 class="h6 p-3 pb-2 mb-0">What they accessed in the system</h2>${srows
+    ? `<div class="tw"><table class="tbl"><thead><tr><th>What</th><th>Fields changed</th><th class="num">Times</th><th>Last time</th></tr></thead><tbody>${srows}</tbody></table></div>`
+    : '<div class="empty">No recorded activity for this selection.</div>'}</div>`;
+  h += `<div class="card-x p-0 mb-3"><h2 class="h6 p-3 pb-2 mb-0">Login history <span class="text-muted fw-normal">(${d.logins.length})</span></h2>${d.logins.length
+    ? `<div class="tw" style="max-height:300px"><table class="tbl"><thead><tr><th>Date and time</th><th>IP address</th></tr></thead><tbody>${d.logins.map(l => `<tr><td>${dt(l.logged_in_at)}</td><td>${esc(l.ip_address || '')}</td></tr>`).join('')}</tbody></table></div>`
+    : '<div class="empty">No login recorded in this range.</div>'}</div>`;
+  const lrows = d.log.map(r => {
+    const details = r.change_summary || (r.details === 'was approved' ? '' : r.details || '');
+    return `<tr><td class="text-muted">${dt(r.created_at)}</td><td>${esc(what(r.action, r.entity_type, r.entity_id, r.record_label || ''))}</td><td class="small text-muted">${esc(details)}</td></tr>`;
+  }).join('');
+  h += `<div class="card-x p-0" id="activityLogCard"><div class="d-flex align-items-center justify-content-between p-3 pb-2"><h2 class="h6 mb-0">Activity log <span class="text-muted fw-normal">(latest ${d.log.length})</span></h2>
+    <button class="btn btn-sm btn-outline-secondary noprint" type="button" data-act="print-log" aria-label="Print activity log"><i class="bi bi-printer"></i> Print</button></div>${lrows
+    ? `<div class="tw"><table class="tbl"><thead><tr><th>Time</th><th>What</th><th>Details</th></tr></thead><tbody>${lrows}</tbody></table></div>`
+    : '<div class="empty">Nothing to show.</div>'}</div>`;
+  $('#aOut').innerHTML = h;
+}
+
+/* ---------------- deleted files ---------------- */
+async function vDeleted() {
+  const d = await api('deleted_list', {params: {f: DEL_FILTER}});
+  setPending(d.pending);
+  const cards = d.rows.map(r => {
+    const who = `${titleOf(r.del_gender)} ${esc(r.del_name || 'A user')}`.trim();
+    const letter = `<p class="mb-1">Dear Admin <strong>${esc(d.admin)}</strong>,</p>
+      <p class="mb-1">${who}${r.del_role ? ` (${esc(r.del_role)})` : ''} requested deletion on ${dt(r.deleted_at)}:
+        <strong>${esc(r.module)}</strong> &ndash; <strong>${esc(r.label)}</strong>.</p>`;
+    if (r.decision === 'pending') {
+      const f = Object.entries(r.fields || {}).map(([k, v]) => `<tr><td>${esc(human(k))}</td><td>${esc(v)}</td></tr>`).join('');
+      return `<div class="card-x mb-3 letter">${letter}<p class="mb-2"><strong>Approve permanently deleting this record?</strong></p>
+        ${f ? `<details class="mb-3"><summary class="small text-primary" style="cursor:pointer">View the deleted record</summary><table class="kv-t mt-2"><tbody>${f}</tbody></table></details>` : ''}
+        <button class="btn btn-success btn-sm me-2" data-act="drestore" data-id="${r.deleted_id}"><i class="bi bi-arrow-counterclockwise"></i> Reject deletion and restore record</button>
+        <button class="btn btn-outline-danger btn-sm" data-act="dpurge" data-id="${r.deleted_id}"><i class="bi bi-trash3"></i> Approve deletion permanently</button></div>`;
+    }
+    return `<div class="card-x mb-3">${letter}<p class="mb-0"><span class="stb st-${esc(r.decision)}">${r.decision === 'restored' ? 'Recovered' : 'Permanently deleted'}</span>
+      <span class="small text-muted ms-2">by ${esc(r.decided_name || 'admin')} on ${dt(r.decided_at)}</span></p></div>`;
+  }).join('');
+  view.innerHTML = `<div class="ph"><h1>Deleted files</h1>
+    <select class="form-select form-select-sm noprint" id="dfilter" style="width:210px">
+      ${[['pending', 'Waiting for my decision'], ['restored', 'Recovered'], ['purged', 'Permanently deleted'], ['all', 'All']].map(o => `<option value="${o[0]}" ${DEL_FILTER === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
+    ${cards || `<div class="card-x empty"><i class="bi bi-check2-circle fs-2 d-block mb-2 text-success"></i>${DEL_FILTER === 'pending' ? 'No deleted file is waiting for your decision.' : 'Nothing to show.'}</div>`}`;
+  $('#dfilter').addEventListener('change', e => { DEL_FILTER = e.target.value; render(); });
+}
+
+/* ---------------- one click handler for buttons in the workspace ---------------- */
+view.addEventListener('click', async e => {
+  const dashboardCard = e.target.closest('[data-dash]');
+  if (dashboardCard) {
+    const key = 'detail:' + dashboardCard.dataset.dash;
+    if (location.hash === '#' + key) render(); else location.hash = key;
+    return;
+  }
+  const activityUser = e.target.closest('[data-activity-user]');
+  if (activityUser) {
+    const key = 'a:' + activityUser.dataset.activityUser;
+    if (location.hash === '#' + key) render(); else location.hash = key;
+    return;
+  }
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  const a = b.dataset.act, id = Number(b.dataset.id);
+  const user = USERS.find(u => Number(u.user_id) === id);
+  try {
+    switch (a) {
+      case 'uadd': openUser(null); break;
+      case 'uedit': openUser(user); break;
+      case 'uact': location.hash = 'a:' + id; break;
+      case 'ureset':
+        if (confirm(`Reset ${user.full_name}'s account to the configured reset username and a new four-digit temporary password? Existing TIMS data will be kept.`)) {
+          const r = await post('user_reset', {id});
+          showCred('Account reset', `Temporary sign-in for ${r.name}. Give them this four-digit code and ask them to change their password after signing in.`, r.username, r.password);
+        }
+        break;
+      case 'rreset': {
+        const requestId = id;
+        const accountSelect = $(`[data-recovery-user="${requestId}"]`);
+        const targetId = accountSelect ? accountSelect.value : '';
+        if (!targetId) { toast('Select the verified user account first.', true); break; }
+        if (confirm('Reset this account to the configured reset username and a new four-digit temporary password? Existing TIMS data will be kept.')) {
+          const result = await post('recovery_reset', {request_id: requestId, user_id: targetId});
+          showCred('Account reset', `Temporary sign-in for ${result.name}. Give them this four-digit code and ask them to change their password after signing in.`, result.username, result.password);
+          await vRecovery();
+        }
+        break;
+      }
+      case 'rsave': {
+        const button = b;
+        const resetUsername = $('#resetUsername').value.trim();
+        button.disabled = true;
+        try {
+          const result = await post('recovery_settings_save', {reset_username: resetUsername});
+          $('#resetUsername').value = result.reset_username;
+          toast('Reset username saved.');
+        } finally { button.disabled = false; }
+        break;
+      }
+      case 'utoggle': {
+        const on = Number(user.is_active) ? 0 : 1;
+        if (confirm(`${on ? 'Activate' : 'Deactivate'} the account of ${user.full_name}?`)) { await post('user_toggle', {id, active: on}); toast(on ? 'Account activated.' : 'Account deactivated.'); await vUsers(); }
+        break;
+      }
+      case 'udelete':
+        if (user && confirm(`Permanently delete the account "${user.full_name}" (${user.username})? Their authored TIMS records will remain, but login and profile data will be removed. This cannot be undone.`)) {
+          await post('user_delete', {id});
+          USERS = USERS.filter(u => Number(u.user_id) !== id);
+          toast('User account deleted.');
+          await vUsers();
+        }
+        break;
+      case 'arun': await runActivity(); break;
+      case 'director-message-send': {
+        const message = $('#directorMessageText').value.trim();
+        if (!message) { toast('Write a message before sending.', true); break; }
+        b.disabled = true;
+        try {
+          const result = await post('director_message_send', {message});
+          toast(`Message sent to ${result.recipients} Director account(s).`);
+          await vMessages();
+        } finally { b.disabled = false; }
+        break;
+      }
+      case 'director-message-reply': {
+        const thread = b.closest('[data-message-thread]');
+        const message = $('[data-thread-reply]', thread).value.trim();
+        if (!message) { toast('Write a reply before sending.', true); break; }
+        b.disabled = true;
+        try {
+          await post('director_message_reply', {
+            message_id: Number(b.dataset.messageId), director_id: Number(b.dataset.directorId), message
+          });
+          toast('Reply sent to Director.');
+          await vMessages();
+        } finally { b.disabled = false; }
+        break;
+      }
+      case 'aclear': {
+        const selected = $('#af_user').value;
+        if (!selected) { toast('Select a user before clearing activity.', true); break; }
+        const selectedName = $('#af_user').selectedOptions[0].textContent;
+        const scope = $('#af_from').value || $('#af_to').value
+          ? `from ${$('#af_from').value || 'the beginning'} to ${$('#af_to').value || 'now'}`
+          : 'for all dates';
+        if (!confirm(`Clear ${selectedName}’s activity and login history ${scope}? This cannot be undone.`)) break;
+        const result = await post('activity_clear', {user: selected, from: $('#af_from').value, to: $('#af_to').value});
+        toast(`Cleared ${result.actions} actions and ${result.logins} logins.`);
+        await runActivity();
+        break;
+      }
+      case 'print': window.print(); break;
+      case 'print-log':
+        document.body.classList.add('print-activity-log');
+        window.addEventListener('afterprint', () => document.body.classList.remove('print-activity-log'), {once: true});
+        window.print();
+        break;
+      case 'drestore':
+        b.disabled = true;
+        try { await post('deleted_decide', {id, decision: 'restore'}); toast('Deletion rejected. The record was restored to its original place.'); await vDeleted(); }
+        catch (err) { b.disabled = false; throw err; }
+        break;
+      case 'dpurge':
+        if (confirm('Approve this deletion? The original record will be permanently deleted and cannot be restored.')) {
+          await post('deleted_decide', {id, decision: 'purge'}); toast('Deletion approved. The record was permanently deleted.'); await vDeleted();
+        }
+        break;
+    }
+  } catch (err) { toast(err.message, true); }
+});
+view.addEventListener('change', e => {
+  if (e.target.id === 'af_period') setActivityRange(e.target.value);
+});
+
+/* ---------------- start ---------------- */
+(async () => {
+  try {
+    CFG = await api('boot');
+    DEL_N = CFG.pending_deleted;
+    setRecoveryPending((await api('recovery_count')).n);
+    await refreshMessagesPending();
+    if (innerWidth < 992) document.body.classList.remove('sb-show');
+    await render();
+    setInterval(async () => {
+      try { setPending((await api('deleted_count')).n, true); } catch (e) {}
+      try { setRecoveryPending((await api('recovery_count')).n, true); } catch (e) {}
+      await refreshMessagesPending(true);
+    }, 20000);
+  } catch (e) {
+    view.innerHTML = `<div class="alert alert-danger">${esc(e.message)}</div>`;
+  }
+})();
+})();
+</script>
+</body>
+</html>

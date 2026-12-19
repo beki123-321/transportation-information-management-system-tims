@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Transport Information Management System dashboard">
+  <title>TIMS | User</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Ethiopic:wght@400;600&display=swap" rel="stylesheet">
+  <link href="index.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- Top bar: company logo, TIMS name, menu button, bell, logout -->
+<header class="topbar">
+  <div class="logo">
+    <!-- Save your company logo as images/logo.png -->
+    <img src="image/logo.png" alt="Company logo" onerror="this.hidden=true;document.getElementById('logoFb').hidden=false">
+    <span class="logo-fb" id="logoFb" hidden>ERTE</span>
+  </div>
+  <div class="sys"><strong>TIMS</strong></div>
+  <button class="btn btn-light" id="menuBtn" aria-label="Show or hide menu"><i class="bi bi-list"></i></button>
+  <div class="ms-auto d-flex align-items-center gap-2">
+    <button class="btn btn-light position-relative" data-go="approvals" aria-label="Waiting for approval"><i class="bi bi-bell"></i><span class="bell" id="bell">0</span></button>
+    <button class="btn btn-outline-primary">Logout <i class="bi bi-box-arrow-right ms-1"></i></button>
+  </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+  <div class="me">
+    <img class="avatar" src="image/OIP.Webp" alt="Director profile photo" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+    <div class="avatar" hidden>DR</div>
+    <div><strong>Director</strong><small>Role: Director</small></div>
+    <i class="bi bi-gear ms-auto"></i>
+  </div>
+  <p class="grp">MAIN</p>
+  <nav id="nav" aria-label="Main navigation">
+    <button class="nl" data-go="home"><i class="bi bi-house-door"></i>Home</button>
+    <button class="nl" data-go="approvals"><i class="bi bi-check2-square"></i>Approvals<span class="cnt" id="navBadge"></span></button>
+    <button class="nl" data-a="grp" data-t="Trucks"><i class="bi bi-truck"></i>Trucks<i class="bi bi-chevron-right chev"></i></button>
+    <div class="sub"><button class="nl" data-go="m:trucks">Trucks</button><button class="nl" data-go="m:models">Truck models</button></div>
+    <button class="nl" data-go="m:drivers"><i class="bi bi-person-badge"></i>Driver</button>
+    <button class="nl" data-a="grp" data-t="Operations"><i class="bi bi-diagram-3"></i>Operations<i class="bi bi-chevron-right chev"></i></button>
+    <div class="sub"><button class="nl" data-go="m:operations">Operation</button><button class="nl" data-go="m:regions">Region</button><button class="nl" data-go="m:zones">Zone</button><button class="nl" data-go="m:woredas">Woreda</button><button class="nl" data-go="m:places">Place</button><button class="nl" data-go="m:distances">Distance</button></div>
+    <button class="nl" data-go="m:customers"><i class="bi bi-people"></i>Customers</button>
+    <button class="nl" data-go="m:outsource"><i class="bi bi-people"></i>Outsource customers</button>
+    <button class="nl" data-a="grp" data-t="Performance"><i class="bi bi-speedometer2"></i>Performance<i class="bi bi-chevron-right chev"></i></button>
+    <div class="sub"><button class="nl" data-go="m:performance">ERTE</button><button class="nl" data-go="m:osperformance">Outsource</button></div>
+    <button class="nl" data-a="grp" data-t="Status"><i class="bi bi-activity"></i>Status<i class="bi bi-chevron-right chev"></i></button>
+    <div class="sub"><button class="nl" data-go="m:statuses">Status</button><button class="nl" data-go="daily">Daily status registration</button><button class="nl" data-go="m:statusgroups">Status group</button></div>
+    <button class="nl" data-go="m:assign"><i class="bi bi-link-45deg"></i>Truck driver assign</button>
+    <button class="nl" data-go="prices"><i class="bi bi-fuel-pump"></i>Fuel price and costs</button>
+    <button class="nl" data-a="grp" data-t="Reports"><i class="bi bi-bar-chart-line"></i>Reports<i class="bi bi-chevron-right chev"></i></button>
+    <div class="sub"><button class="nl" data-go="r:driver">Performance by a driver</button><button class="nl" data-go="r:drivers">Performance of all drivers</button><button class="nl" data-go="r:truck">Performance by truck</button><button class="nl" data-go="r:trucks">Performance of all trucks</button><button class="nl" data-go="r:operation">Operation &amp; performance</button><button class="nl" data-go="r:statusdate">Status by date</button><button class="nl" data-go="r:statusall">Status of all</button><button class="nl" data-go="r:model">Performance by model</button><button class="nl" data-go="r:datediff">Dispatch and return date</button><button class="nl" data-go="r:details">Performance details</button><button class="nl" data-go="r:outsource">Outsource performance report</button><button class="nl" data-go="r:free">Free trucks and drivers</button><button class="nl" data-go="r:all">All information (Excel)</button></div>
+  </nav>
+</aside>
+
+<div class="main">
+  <main class="content" id="view" aria-live="polite" aria-label="TIMS workspace"></main>
+  <footer class="foot"><span>ERTE &copy; 2026</span><span>TIMS</span></footer>
+</div>
+
+<!-- Add / edit form fields are authored here; index.js supplies data and values. -->
+<div class="modal fade" id="formModal" tabindex="-1" aria-labelledby="formTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable"><form class="modal-content" id="formEl">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="formTitle"></h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body"><div class="row g-3" id="formBody"></div></div>
+    <div class="modal-footer"><span class="me-auto d-flex gap-2" id="formTools" hidden><button type="button" class="btn btn-outline-primary btn-sm" data-a="calcd">Calculate distance</button><button type="button" class="btn btn-outline-primary btn-sm" data-a="calck">Calculate ton-KM</button></span>
+      <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Save</button></div>
+  </form></div>
+</div>
+
+<template data-form="trucks">
+  <div class="col-md-6"><label class="form-label" for="f_plate">Plate number *</label><input class="form-control" id="f_plate" data-field="plate" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_type">Vehicle type *</label><select class="form-select" id="f_type" data-field="type" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_chassis">Chassis number</label><input class="form-control" id="f_chassis" data-field="chassis"></div>
+  <div class="col-md-6"><label class="form-label" for="f_engine">Engine number</label><input class="form-control" id="f_engine" data-field="engine"></div>
+  <div class="col-md-6"><label class="form-label" for="f_tyre">Tyre size</label><input class="form-control" id="f_tyre" data-field="tyre"></div>
+  <div class="col-md-6"><label class="form-label" for="f_km">Service in KM</label><input class="form-control" id="f_km" data-field="km" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_price">Purchase price</label><input class="form-control" id="f_price" data-field="price" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_prod">Production date</label><input class="form-control" id="f_prod" data-field="prod" type="date"></div>
+  <div class="col-md-6"><label class="form-label" for="f_start">Service start date</label><input class="form-control" id="f_start" data-field="start" type="date"></div>
+</template>
+<template data-form="models">
+  <div class="col-md-6"><label class="form-label" for="f_name">Type / model name *</label><input class="form-control" id="f_name" data-field="name" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_company">Company</label><input class="form-control" id="f_company" data-field="company"></div>
+  <div class="col-md-6"><label class="form-label" for="f_prod">Production date</label><input class="form-control" id="f_prod" data-field="prod" type="date"></div>
+  <div class="col-12"><label class="form-label" for="f_comment">Comment</label><textarea class="form-control" id="f_comment" data-field="comment" rows="2"></textarea></div>
+</template>
+<template data-form="drivers">
+  <div class="col-md-6"><label class="form-label" for="f_id">ID number *</label><input class="form-control" id="f_id" data-field="id" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_name">Full name *</label><input class="form-control" id="f_name" data-field="name" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_sex">Sex *</label><select class="form-select" id="f_sex" data-field="sex" required><option value="">Select one</option><option>Male</option><option>Female</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_birth">Birth date *</label><input class="form-control" id="f_birth" data-field="birth" type="date" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_zone">Zone</label><input class="form-control" id="f_zone" data-field="zone"></div>
+  <div class="col-md-6"><label class="form-label" for="f_woreda">Woreda</label><input class="form-control" id="f_woreda" data-field="woreda"></div>
+  <div class="col-md-6"><label class="form-label" for="f_kebele">Kebele</label><input class="form-control" id="f_kebele" data-field="kebele"></div>
+  <div class="col-md-6"><label class="form-label" for="f_house">House number</label><input class="form-control" id="f_house" data-field="house"></div>
+  <div class="col-md-6"><label class="form-label" for="f_mobile">Mobile number *</label><input class="form-control" id="f_mobile" data-field="mobile" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_hired">Hired date *</label><input class="form-control" id="f_hired" data-field="hired" type="date" required></div>
+</template>
+<template data-form="operations">
+  <div class="col-md-6"><label class="form-label" for="f_id">Operation ID / requisition no. *</label><input class="form-control" id="f_id" data-field="id" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_customer">Customer name *</label><select class="form-select" id="f_customer" data-field="customer" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_start">Starting date *</label><input class="form-control" id="f_start" data-field="start" type="date" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_region">Region name *</label><select class="form-select" id="f_region" data-field="region" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_vol">Cargo volume in tone</label><input class="form-control" id="f_vol" data-field="vol" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_type">Cargo type *</label><select class="form-select" id="f_type" data-field="type" required><option value="">Select one</option><option>Commercial</option><option>Relief</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_tonkm">Tone KM *</label><input class="form-control" id="f_tonkm" data-field="tonkm" type="number" min="0" step="any" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_tariff">Tariff per ton KM *</label><input class="form-control" id="f_tariff" data-field="tariff" type="number" min="0" step="any" required></div>
+</template>
+<template data-form="regions">
+  <div class="col-md-6"><label class="form-label" for="f_name">Region name *</label><input class="form-control" id="f_name" data-field="name" required></div>
+  <div class="col-12"><label class="form-label" for="f_comment">Comments</label><textarea class="form-control" id="f_comment" data-field="comment" rows="2"></textarea></div>
+</template>
+<template data-form="zones">
+  <div class="col-md-6"><label class="form-label" for="f_name">Zone name *</label><input class="form-control" id="f_name" data-field="name" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_region">Region name *</label><select class="form-select" id="f_region" data-field="region" required><option value="">Select one</option></select></div>
+  <div class="col-12"><label class="form-label" for="f_comment">Comments</label><textarea class="form-control" id="f_comment" data-field="comment" rows="2"></textarea></div>
+</template>
+<template data-form="woredas">
+  <div class="col-md-6"><label class="form-label" for="f_name">Woreda name *</label><input class="form-control" id="f_name" data-field="name" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_zone">Zone name *</label><select class="form-select" id="f_zone" data-field="zone" required><option value="">Select one</option></select></div>
+  <div class="col-12"><label class="form-label" for="f_comment">Comments</label><textarea class="form-control" id="f_comment" data-field="comment" rows="2"></textarea></div>
+</template>
+<template data-form="places">
+  <div class="col-md-6"><label class="form-label" for="f_woreda">Woreda *</label><select class="form-select" id="f_woreda" data-field="woreda" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_name">Destination name *</label><input class="form-control" id="f_name" data-field="name" required></div>
+  <div class="col-12"><label class="form-label" for="f_comment">Comments</label><textarea class="form-control" id="f_comment" data-field="comment" rows="2"></textarea></div>
+</template>
+<template data-form="distances">
+  <div class="col-md-6"><label class="form-label" for="f_from">Origin place *</label><select class="form-select" id="f_from" data-field="from" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_to">Destination place *</label><select class="form-select" id="f_to" data-field="to" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_km">Distance in KM *</label><input class="form-control" id="f_km" data-field="km" type="number" min="0" step="any" required></div>
+</template>
+<template data-form="customers">
+  <div class="col-md-6"><label class="form-label" for="f_name">Customer name *</label><input class="form-control" id="f_name" data-field="name" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_addr">Address</label><input class="form-control" id="f_addr" data-field="addr"></div>
+  <div class="col-md-6"><label class="form-label" for="f_office">Office no</label><input class="form-control" id="f_office" data-field="office"></div>
+  <div class="col-md-6"><label class="form-label" for="f_mobile">Mobile no</label><input class="form-control" id="f_mobile" data-field="mobile"></div>
+  <div class="col-12"><label class="form-label" for="f_remark">Remark</label><textarea class="form-control" id="f_remark" data-field="remark" rows="2"></textarea></div>
+</template>
+<template data-form="outsource">
+  <div class="col-md-6"><label class="form-label" for="f_name">Customer name *</label><input class="form-control" id="f_name" data-field="name" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_addr">Address</label><input class="form-control" id="f_addr" data-field="addr"></div>
+  <div class="col-md-6"><label class="form-label" for="f_office">Office no</label><input class="form-control" id="f_office" data-field="office"></div>
+  <div class="col-md-6"><label class="form-label" for="f_mobile">Mobile no</label><input class="form-control" id="f_mobile" data-field="mobile"></div>
+  <div class="col-12"><label class="form-label" for="f_remark">Remark</label><textarea class="form-control" id="f_remark" data-field="remark" rows="2"></textarea></div>
+</template>
+<template data-form="performance">
+  <div class="col-md-6"><label class="form-label" for="f_trip">Is that a trip? *</label><select class="form-select" id="f_trip" data-field="trip" required><option value="">Select one</option><option>Yes</option><option>No</option><option>Part of trip</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_load">Load type *</label><select class="form-select" id="f_load" data-field="load" required><option value="">Select one</option><option>Full load</option><option>Return load</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_fo">FO number *</label><input class="form-control" id="f_fo" data-field="fo" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_op">Operation ID *</label><select class="form-select" id="f_op" data-field="op" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_dt">Driver and truck *</label><select class="form-select" id="f_dt" data-field="dt" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_date">Date dispatch *</label><input class="form-control" id="f_date" data-field="date" type="date" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_tons">Cargo volume in tone *</label><input class="form-control" id="f_tons" data-field="tons" type="number" min="0" step="any" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_from">Origin place</label><select class="form-select" id="f_from" data-field="from"><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_to">Destination place *</label><select class="form-select" id="f_to" data-field="to" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_dwc">Distance with cargo</label><input class="form-control" id="f_dwc" data-field="dwc" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_dwoc">Distance without cargo</label><input class="form-control" id="f_dwoc" data-field="dwoc" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_tonkm">Tone KM *</label><input class="form-control" id="f_tonkm" data-field="tonkm" type="number" min="0" step="any" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_litre">Fuel in litre</label><input class="form-control" id="f_litre" data-field="litre" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_birr">Fuel in Birr</label><input class="form-control" id="f_birr" data-field="birr" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_perdiem">Perdiem</label><input class="form-control" id="f_perdiem" data-field="perdiem" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_opex">Operational expense</label><input class="form-control" id="f_opex" data-field="opex" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_other">Other expenses</label><input class="form-control" id="f_other" data-field="other" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_ret">Returned?</label><select class="form-select" id="f_ret" data-field="ret"><option value="">Select one</option><option>Not returned</option><option>Returned</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_rdate">Returned date</label><input class="form-control" id="f_rdate" data-field="rdate" type="date"></div>
+  <div class="col-12"><label class="form-label" for="f_comment">Comment</label><textarea class="form-control" id="f_comment" data-field="comment" rows="2"></textarea></div>
+</template>
+<template data-form="osperformance">
+  <div class="col-md-6"><label class="form-label" for="f_trip">Is that a trip? *</label><select class="form-select" id="f_trip" data-field="trip" required><option value="">Select one</option><option>Yes</option><option>No</option><option>Part of trip</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_ctype">Cargo type *</label><select class="form-select" id="f_ctype" data-field="ctype" required><option value="">Select one</option><option>Commercial</option><option>Relief</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_os">OS customer name *</label><select class="form-select" id="f_os" data-field="os" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_fo">FO number *</label><input class="form-control" id="f_fo" data-field="fo" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_op">Operation ID *</label><select class="form-select" id="f_op" data-field="op" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_driver">Driver name *</label><input class="form-control" id="f_driver" data-field="driver" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_plate">Plate number *</label><input class="form-control" id="f_plate" data-field="plate" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_date">Date dispatch *</label><input class="form-control" id="f_date" data-field="date" type="date" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_tons">Cargo volume in tone *</label><input class="form-control" id="f_tons" data-field="tons" type="number" min="0" step="any" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_tariff">Tariff *</label><input class="form-control" id="f_tariff" data-field="tariff" type="number" min="0" step="any" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_from">Origin place</label><select class="form-select" id="f_from" data-field="from"><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_to">Destination place *</label><select class="form-select" id="f_to" data-field="to" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_dwc">Distance with cargo</label><input class="form-control" id="f_dwc" data-field="dwc" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_dwoc">Distance without cargo</label><input class="form-control" id="f_dwoc" data-field="dwoc" type="number" min="0" step="any"></div>
+  <div class="col-md-6"><label class="form-label" for="f_tonkm">Tone KM *</label><input class="form-control" id="f_tonkm" data-field="tonkm" type="number" min="0" step="any" required></div>
+  <div class="col-12"><label class="form-label" for="f_comment">Comment</label><textarea class="form-control" id="f_comment" data-field="comment" rows="2"></textarea></div>
+</template>
+<template data-form="statuses">
+  <div class="col-md-6"><label class="form-label" for="f_plate">Plate number *</label><input class="form-control" id="f_plate" data-field="plate" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_status">Status *</label><select class="form-select" id="f_status" data-field="status" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_date">Registered date *</label><input class="form-control" id="f_date" data-field="date" type="date" required></div>
+</template>
+<template data-form="statusgroups">
+  <div class="col-md-6"><label class="form-label" for="f_name">Name *</label><input class="form-control" id="f_name" data-field="name" required></div>
+  <div class="col-md-6"><label class="form-label" for="f_group">Status group *</label><select class="form-select" id="f_group" data-field="group" required><option value="">Select one</option><option>Operational</option><option>Garage</option></select></div>
+  <div class="col-12"><label class="form-label" for="f_comment">Comment</label><textarea class="form-control" id="f_comment" data-field="comment" rows="2"></textarea></div>
+</template>
+<template data-form="assign">
+  <div class="col-md-6"><label class="form-label" for="f_plate">Plate number *</label><select class="form-select" id="f_plate" data-field="plate" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_driver">Driver name *</label><select class="form-select" id="f_driver" data-field="driver" required><option value="">Select one</option></select></div>
+  <div class="col-md-6"><label class="form-label" for="f_recv">Date received *</label><input class="form-control" id="f_recv" data-field="recv" type="date" required></div>
+</template>
+
+<!-- Suggestion to the record officer -->
+<div class="modal fade" id="sugModal" tabindex="-1" aria-labelledby="sugTitle" aria-hidden="true">
+  <div class="modal-dialog"><form class="modal-content" id="sugForm">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="sugTitle">Send suggestion</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body"><label class="form-label" for="sugText">Message to the record officer</label>
+      <textarea class="form-control" id="sugText" rows="4" required placeholder="Example: Distance looks too high. Please check and enter again."></textarea></div>
+    <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Send to record officer</button></div>
+  </form></div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3"><div class="toast" id="toast" role="status"><div class="toast-body" id="toastMsg"></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="index.js"></script>
+</body>
+</html>
